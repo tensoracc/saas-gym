@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "saas-gym"
+version = "1.0.0"
+description = "Multi-system B2B SaaS Billing, Revenue Operations (RevOps), and Support Escalation RL Environment with 0-cent deterministic SQLite verification."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+authors = [
+    { name = "Tensoracc", email = "shahid@tensora.cc" }
+]
+keywords = [
+    "reinforcement-learning",
+    "rl-environment",
+    "rlvr",
+    "llm-agents",
+    "mcp",
+    "openenv",
+    "verifiers",
+    "gymnasium",
+    "revops",
+    "b2b-billing",
+]
+dependencies = [
+    "pydantic>=2.7,<3.0",
+]
+
+[project.urls]
+Homepage = "https://tensora.cc"
+Repository = "https://github.com/tensoracc/saas-gym"
+
+[project.optional-dependencies]
+openenv = [
+    "openenv-core>=0.3.0",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
+]
+verifiers = [
+    "verifiers>=0.4.0",
+]
+gym = [
+    "gymnasium>=1.0.0",
+]
+eval = [
+    "openai>=1.30",
+    "litellm>=1.40",
+]
+all = [
+    "openenv-core>=0.3.0",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
+    "verifiers>=0.4.0",
+    "gymnasium>=1.0.0",
+    "openai>=1.30",
+    "litellm>=1.40",
+]
+
+[project.scripts]
+saas-gym-server = "saas_gym.adapters.openenv_server:main"
+saas-gym-mcp = "saas_gym.adapters.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["saas_gym*", "eval*"]
+
+[tool.setuptools.package-data]
+saas_gym = ["world_corpus.json"]

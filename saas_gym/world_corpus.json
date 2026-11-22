@@ -1,0 +1,1178 @@
+{
+  "extra_companies": [
+    "Kestrel Cold Storage",
+    "Monarch Valve Works",
+    "Pendleton Marine Carriers",
+    "Wabash Grain Elevators",
+    "Allegheny Foundry Works",
+    "Stanton Trenching Supply",
+    "Cumberland Health Partners",
+    "Piedmont Water Telemetry",
+    "Davenport Underwriting Group",
+    "Boreal Cold Transport",
+    "Carlisle Crane Rental",
+    "Hawthorne Gasket Works",
+    "Vicksburg River Barge",
+    "Saratoga Casualty Mutual",
+    "Kalamazoo Gear Works",
+    "Shenandoah Seed Supply",
+    "Willamette Valley Clinics",
+    "Omaha Parcel Carriers",
+    "Lehigh Concrete Pumping",
+    "Champlain Meter Systems",
+    "Tamarack Timber Haulers",
+    "Galveston Drydock Services",
+    "Wichita Irrigation Supply",
+    "Roanoke Surgical Supply",
+    "Muskegon Bearing Works",
+    "Savannah Port Stevedores",
+    "Duluth Ore Carriers",
+    "Spokane Frozen Freight",
+    "Bozeman Risk Underwriters",
+    "Albuquerque Transit Telemetry"
+  ],
+  "slack_messages": [
+    {
+      "channel": "#policy-updates",
+      "staff_group": "revops",
+      "month_offset": -5,
+      "day": 2,
+      "text": "[EXPIRED] Reminder: the Q1 2026 Multi-Year Fast-Start promo expired on 2026-03-31 — please archive old quote templates and do not reference it on new proposals."
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": -5,
+      "day": 3,
+      "text": "Q1 US sales tax filings submitted across all 28 registered states — confirmation PDFs are in the compliance archive"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "ae",
+      "month_offset": -5,
+      "day": 4,
+      "text": "hey revops, Dockline Software's 3-year uplift quote has been sitting in approval queue since yesterday afternoon — did routing break on multi-year?"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -5,
+      "day": 4,
+      "text": "taking a look now. looks like the regional VP field on their account record is blank after last week's territory import"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -5,
+      "day": 5,
+      "text": "fixed the territory owner mapping and re-triggered CPQ approval for Dockline Software — should be in your inbox now"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -5,
+      "day": 6,
+      "text": "Claimstack Health's infosec lead is asking for our latest pen-test attestation letter before they sign off on the security questionnaire"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "sre",
+      "month_offset": -5,
+      "day": 7,
+      "text": "granting them access via the trust portal NDA flow — once they click through, the pen-test summary and SOC-2 bridge letter unlock automatically"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -5,
+      "day": 8,
+      "text": "@here anyone recognize an unreferenced SEPA incoming wire for €42,800 routed through an Amsterdam correspondent bank?"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "ae",
+      "month_offset": -5,
+      "day": 9,
+      "text": "that's Portview Marine! their Rotterdam subsidiary paid the annual invoice early — forwarding their remittance advice email now"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": -5,
+      "day": 12,
+      "text": "quick check on Beacon Hill Accounting's London subsidiary: do we have their GB VAT number on file for HMRC B2B reverse-charge wording?"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "revops",
+      "month_offset": -5,
+      "day": 13,
+      "text": "yep, verified their GB VAT registration in CRM and flipped the billing profile so reverse-charge text prints on the PDF"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "sre",
+      "month_offset": -5,
+      "day": 14,
+      "text": "heads up — Bayside Property Mgmt got two draft invoices generated after a 504 timeout triggered a retry on the legacy billing endpoint"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "finance",
+      "month_offset": -5,
+      "day": 15,
+      "text": "caught and voided the duplicate draft before the morning email batch went out, customer only received one"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -5,
+      "day": 16,
+      "text": "fyi please fill out primary loss reason before moving opps to Closed-Lost ahead of tomorrow's pipeline review"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -5,
+      "day": 19,
+      "text": "just got verbal approval from Buildflow Construction! sending the final order form out via DocuSign this afternoon"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "finance",
+      "month_offset": -5,
+      "day": 20,
+      "text": "APAC Treasury Notice (SG/JP/AU): regional bank holidays in Tokyo and Singapore will shift JPY and SGD wire settlements by +2 business days next week."
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -5,
+      "day": 22,
+      "text": "catching up after month-end close: 60+ day AR aging dropped 14% QoQ, huge thanks to everyone who chased down missing PO numbers"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "ae",
+      "month_offset": -5,
+      "day": 24,
+      "text": "quick question: if Fieldops Systems wants to co-term their new logistics division with the main contract, do we need a fresh MSA or just an order form addendum?"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "sre",
+      "month_offset": -5,
+      "day": 25,
+      "text": "pushed a fix for the PDF renderer choking on unescaped ampersands like Woodland Paper & Box's legal entity name"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -4,
+      "day": 4,
+      "text": "heads up legal — Galloway Freight's counsel pushed back on the 30-day auto-renew notice window and wants 60 days instead"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "sre",
+      "month_offset": -4,
+      "day": 5,
+      "text": "Scheduled Billing Portal Maintenance: read-only mode window set for Sunday 02:00-04:00 UTC for database index upgrades; automated card retries will resume right after."
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": -4,
+      "day": 6,
+      "text": "reminder: please don't manually zero out Avalara tax lines on quote drafts without sending the exemption cert to tax first"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -4,
+      "day": 7,
+      "text": "fyi Q2 intercompany USD-to-CAD FX settlement rates were locked in this morning"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "sre",
+      "month_offset": -4,
+      "day": 9,
+      "text": "investigating: Stripe webhook consumer dropped charge.succeeded events for ~20 mins following this morning's worker deploy"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "sre",
+      "month_offset": -4,
+      "day": 10,
+      "text": "rolled back the consumer image and replayed the dead-letter queue — 14 events reprocessed"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -4,
+      "day": 11,
+      "text": "flagging a seat true-up discrepancy on Bauer Precision's upcoming renewal: product telemetry shows 185 active seats but CRM still says 140 contracted"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "finance",
+      "month_offset": -4,
+      "day": 11,
+      "text": "confirmed all 14 pending payments flipped from Processing to Paid in NetSuite, ledger matches Stripe"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "finance",
+      "month_offset": -4,
+      "day": 12,
+      "text": "checked their last invoice — we billed the 140 base tier + a manual 20-seat burst last quarter, so 25 seats haven't been true-up billed yet. let's fold all 185 into the renewal quote"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -4,
+      "day": 15,
+      "text": "Carepath Clinics wants to split billing across four regional clinic LLCs under one master agreement — finance, can we support that?"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "finance",
+      "month_offset": -4,
+      "day": 16,
+      "text": "Operational Update: all vendor W-9 and W-8BEN tax forms are migrating to the new compliance vault by Friday; stop saving PDFs in personal Drive folders."
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "finance",
+      "month_offset": -4,
+      "day": 16,
+      "text": "fine by us as long as the parent holding entity signs a payment guarantee and each LLC gives us separate AP emails"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -4,
+      "day": 17,
+      "text": "procurement agreed to the parent guarantee! attaching the 4-entity billing schedule to the order form"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -4,
+      "day": 18,
+      "text": "Bluewater Freight's monthly ACH autopay bounced with an R01 insufficient funds code — holding retry until AE checks in"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -4,
+      "day": 19,
+      "text": "@sre seeing a sync backlog between CRM and billing after this morning's bulk renewal date update. ~40 accounts still showing stale end dates"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "sre",
+      "month_offset": -4,
+      "day": 19,
+      "text": "on it — webhook worker hit rate limits on the burst. bumping concurrency and draining the retry queue"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "ae",
+      "month_offset": -4,
+      "day": 19,
+      "text": "spoke with their controller, they swept cash between operating accounts late yesterday. safe to re-run ACH tomorrow morning"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "sre",
+      "month_offset": -4,
+      "day": 20,
+      "text": "backlog cleared overnight, all 40 account renewal dates match CRM now"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": -4,
+      "day": 20,
+      "text": "Westside Industrial's Texas tax-exempt status is on hold — their old certificate expired and we need a current form 01-339"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "ae",
+      "month_offset": -4,
+      "day": 21,
+      "text": "just got the newly signed Texas exemption cert from their buyer, uploading to the compliance folder now"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "revops",
+      "month_offset": -4,
+      "day": 23,
+      "text": "quick reminder AEs: upload the countersigned PDF directly on the Closed-Won opp or the commission run skips it"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "finance",
+      "month_offset": -4,
+      "day": 24,
+      "text": "seeing a handful of generic 502 gateway errors on tonight's card retry batch — looks like processor maintenance on their end"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "revops",
+      "month_offset": -3,
+      "day": 1,
+      "text": "[EXPIRED] Q2 2026 Mid-Market Migration Credit program officially ended 2026-06-30 — any unsubmitted drafts are void and cannot be reopened."
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": -3,
+      "day": 2,
+      "text": "HMRC Making Tax Digital OAuth token refreshed cleanly; Q2 UK VAT return is queued for Friday submission"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -3,
+      "day": 3,
+      "text": "Paybridge Financial sent back contract edits pushing for an uncapped indemnity clause on data breaches — escalating to finance/legal"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "finance",
+      "month_offset": -3,
+      "day": 4,
+      "text": "cannot do uncapped, max we can approve is 2x ACV super-cap for security/confidentiality breaches"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -3,
+      "day": 5,
+      "text": "sent the 2x ACV counter-markup back to Paybridge Financial's GC, expecting sign-off tomorrow"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "sre",
+      "month_offset": -3,
+      "day": 6,
+      "text": "billing portal latency spiked for 8 mins during heavy CSV ledger exports; moved report queries onto the read replica"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -3,
+      "day": 7,
+      "text": "heads up Midwest pod: we're rebalancing Great Lakes Tooling and Keystone Metalworks under the industrial enterprise vertical starting Monday"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "ae",
+      "month_offset": -3,
+      "day": 8,
+      "text": "got it — how does comp split work on the open expansion opp I already qualified with Great Lakes Tooling?"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -3,
+      "day": 9,
+      "text": "anything Stage 3+ stays with the originating AE under our 60-day holdover rule, so you keep full credit if it closes by next month"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -3,
+      "day": 11,
+      "text": "seeing a $1,420 bank rec variance on Friday's Stripe payout batch — doesn't tie cleanly to our gross settled invoices"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "sre",
+      "month_offset": -3,
+      "day": 12,
+      "text": "pulled the raw payout balance transactions CSV from Stripe and dropped it in the finance drive"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -3,
+      "day": 13,
+      "text": "matched it — two partial refunds plus a cross-border FX fee landed in the same settlement window. bank rec is balanced"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "finance",
+      "month_offset": -3,
+      "day": 14,
+      "text": "LATAM Operations Advisory (BR/MX): Nota Fiscal and CFDI electronic invoicing attachments now require updated municipal tax codes from local buyers prior to issuance."
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": -3,
+      "day": 14,
+      "text": "Ironbridge Engineering's German VAT ID (DE USt-IdNr) failed VIES validation — holding their renewal invoice so we don't misapply reverse charge"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "ae",
+      "month_offset": -3,
+      "day": 15,
+      "text": "pinged their Munich finance team; turns out they transposed the last two digits on the vendor form"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": -3,
+      "day": 16,
+      "text": "corrected DE VAT ID passed VIES check, invoice re-issued with valid reverse-charge notice"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -3,
+      "day": 18,
+      "text": "merged three duplicate domain records for MetroMed Labs so inbound demo requests stop bouncing between pods"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "finance",
+      "month_offset": -3,
+      "day": 19,
+      "text": "Silverline Trucking's EDI portal rejected their prorated invoice because line-item rounding is off by $0.02 vs the PDF subtotal"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "sre",
+      "month_offset": -3,
+      "day": 20,
+      "text": "fixed banker's rounding order in the invoice serializer so line-item sums always equal the header total, regenerating Silverline Trucking's PDF"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -3,
+      "day": 21,
+      "text": "Penn Valley Staffing asked for a 2-week POC extension while their IT director is out on paternity leave"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -3,
+      "day": 24,
+      "text": "applied Stockline Supply's wire against both open Q2 invoices; their AR balance is back to zero"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -3,
+      "day": 25,
+      "text": "sandbox refresh kicks off at 9pm ET tonight — export any test CPQ quotes you still need before then"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "finance",
+      "month_offset": -2,
+      "day": 2,
+      "text": "flagging that Pacific Coast Paper still hasn't returned a signed PO even though their workspace went live Monday"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "sre",
+      "month_offset": -2,
+      "day": 4,
+      "text": "SOC-2 Type II Evidence Window: engineering and SRE access-review screenshots for Q3 controls are due in the audit tracker by the 15th."
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -2,
+      "day": 5,
+      "text": "Fox River Plastics' AP manager called to verify our routing number after receiving a sketchy email requesting wire changes — confirmed ours did NOT change"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "finance",
+      "month_offset": -2,
+      "day": 6,
+      "text": "need revops sign-off on the rev-rec start date for Medchart Billing; kickoff slipped two weeks waiting on their IT provisioning"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "sre",
+      "month_offset": -2,
+      "day": 6,
+      "text": "had them forward the phishing email headers; security blocked the lookalike domain and flagged it to our registrar"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": -2,
+      "day": 8,
+      "text": "Avalara flagged that we crossed the economic registration threshold in Minnesota and Wisconsin based on trailing 12-month transaction volume"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "revops",
+      "month_offset": -2,
+      "day": 9,
+      "text": "double-checked our SaaS taxability code mapping for MN and WI in CPQ — both states align with our standard B2B software rules"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -2,
+      "day": 10,
+      "text": "Sato Industrial just sent a rush PO and needs tenant provisioning by 4pm — do we have to wait for the first wire to clear?"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "finance",
+      "month_offset": -2,
+      "day": 11,
+      "text": "signed PO with net-30 terms is enough to greenlight provisioning on Sato Industrial, go ahead and spin them up"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "sre",
+      "month_offset": -2,
+      "day": 12,
+      "text": "overlapping cron pod caused duplicate dunning emails to fire for Southshore Cold Storage — added distributed lock on the dunning job"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "revops",
+      "month_offset": -2,
+      "day": 13,
+      "text": "sent a quick note to Southshore Cold Storage's account owner so they can apologize if AP noticed the twin reminders"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -2,
+      "day": 14,
+      "text": "RouteIQ Transit's usage metering export is showing 0 API overages for August even though telemetry spiked 3x — holding their draft invoice"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "sre",
+      "month_offset": -2,
+      "day": 15,
+      "text": "found it: usage aggregator skipped UTC midnight rollover on the 1st. patched and re-ran the August rollup, actual overage is 412k calls"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -2,
+      "day": 16,
+      "text": "heads up: Cornerstone Payroll switched from mailed checks to ACH; updated their remittance email in NetSuite"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "finance",
+      "month_offset": -2,
+      "day": 18,
+      "text": "Month-End Close Schedule: NetSuite subledger lock begins at 5:00 PM ET on business day 2; submit all expense accruals and manual adjustments beforehand."
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "revops",
+      "month_offset": -2,
+      "day": 19,
+      "text": "added address validation in CPQ so P.O. boxes can't slip into the ship-to field and break state tax calculation"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -2,
+      "day": 21,
+      "text": "updated the renewal playbook checklist so CS and AEs kick off security questionnaire updates 45 days ahead of renewal"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -2,
+      "day": 24,
+      "text": "closed the 3-year renewal with Worktray Solutions — expanded by 150 seats and locked in a standard annual CPI cap"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -2,
+      "day": 26,
+      "text": "pre-close reminder: all manual accrual reversal JEs need supporting schedules attached before 5pm tomorrow"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -1,
+      "day": 3,
+      "text": "received a partial wire from Midstate Medical; waiting on their AP clerk to confirm which clinic invoice the second half covers"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -1,
+      "day": 5,
+      "text": "Northlake Dental Group wants to swap 20 full admin licenses for read-only viewer seats mid-term; looping revops in to see how we handle swap math"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "revops",
+      "month_offset": -1,
+      "day": 6,
+      "text": "Nordics Onboarding Advisory (SE/NO/DK/FI): e-invoicing via Peppol BIS 3.0 is now supported for Swedish and Norwegian entities — capture GLN/org numbers at close."
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": -1,
+      "day": 7,
+      "text": "starting our pre-year-end 1099-NEC vendor audit early — flagging any US contractor missing a current W-9 before next payout"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "ae",
+      "month_offset": -1,
+      "day": 9,
+      "text": "anyone know why TriCounty Packaging's expansion quote is defaulting to net-60 payment terms instead of net-30?"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "sre",
+      "month_offset": -1,
+      "day": 10,
+      "text": "monthly overage batch stalled on Greenfield AgriSupply due to a null currency field on their legacy plan config"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "finance",
+      "month_offset": -1,
+      "day": 11,
+      "text": "verified Greenfield AgriSupply's regenerated invoice matches the usage report once SRE patched the null guard"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "revops",
+      "month_offset": -1,
+      "day": 12,
+      "text": "audited the remaining 11 legacy plans from 2023 and backfilled default currency codes so next month's batch doesn't trip"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -1,
+      "day": 13,
+      "text": "Cedar Rapids Foods' vendor onboarding in Coupa is stuck asking for a stamped bank verification letter alongside our W-9"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "finance",
+      "month_offset": -1,
+      "day": 14,
+      "text": "grabbed the signed bank letter from our treasury portal and dropped both PDFs in the deal folder"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": -1,
+      "day": 15,
+      "text": "uploaded to Coupa and Cedar Rapids Foods' AP team marked us approved — PO should issue Friday"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -1,
+      "day": 17,
+      "text": "need second approver on today's vendor ACH batch before the 3pm ET bank cutoff so contractor payouts settle Friday"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": -1,
+      "day": 18,
+      "text": "approved and released at 2:40pm, settlement confirmation came back clean"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": -1,
+      "day": 20,
+      "text": "Clearview Diagnostics' W-8BEN-E for their Toronto holding entity expires next week — statutory withholding kicks in if they don't renew"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "finance",
+      "month_offset": -1,
+      "day": 21,
+      "text": "Bank Holiday Cutoff Reminder: upcoming federal bank holiday delays ACH settlement batches by 24 hours; international wires submitted after 1:00 PM ET roll to next business day."
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "ae",
+      "month_offset": -1,
+      "day": 21,
+      "text": "their tax director signed the updated W-8BEN-E this morning, attaching it to the compliance ticket"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "finance",
+      "month_offset": -1,
+      "day": 22,
+      "text": "doing month-end ARR waterfall recon — should Orderdesk Commerce's seat reduction count as partial contraction or plan downgrade?"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": -1,
+      "day": 23,
+      "text": "count it as seat contraction; they stayed on the same tier and just consolidated two regional offices"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "revops",
+      "month_offset": -1,
+      "day": 24,
+      "text": "fyi Central Plains Grain missed their renewal reminder email because their IT team migrated MX records mid-send"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "revops",
+      "month_offset": 0,
+      "day": 2,
+      "text": "[EXPIRED] Note for new hires: the Spring 2026 Starter Bundle waiver (EXPIRED 2026-05-15) is retired — check the current ops handbook for active workflow steps."
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": 0,
+      "day": 3,
+      "text": "auto-renew notice bounced for Shipright Logistics — their legal@ contact returned a 550 unknown user error"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "ae",
+      "month_offset": 0,
+      "day": 4,
+      "text": "ah their GC left last month, I have the new VP of Ops email from our QBR notes. updating the billing contact in CRM right now"
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "sre",
+      "month_offset": 0,
+      "day": 5,
+      "text": "cleared the stuck draft lock on Rivercity Components' mid-cycle seat upgrade after this morning's Stripe API timeout"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": 0,
+      "day": 6,
+      "text": "reconciled October Amex merchant fees — interchange ticked up slightly with two big annual corporate card renewals"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": 0,
+      "day": 8,
+      "text": "Fleetmark Services is pushing for quarterly billing instead of annual upfront on their new 2-year deal — any room for an exception?"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "finance",
+      "month_offset": 0,
+      "day": 9,
+      "text": "we can allow quarterly installments only if they waive the annual-prepay discount or pay by automated ACH"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": 0,
+      "day": 10,
+      "text": "Sunbelt Materials short-paid their latest invoice by $2,100 with no credit memo on file — @ae can you ask their AP team why?"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "ae",
+      "month_offset": 0,
+      "day": 11,
+      "text": "checked with their AP lead — they deducted a disputed setup fee from last year's onboarding that CS verbally promised to waive"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": 0,
+      "day": 12,
+      "text": "fyi SFDC-to-NetSuite sync is all caught up after this morning's API throttle"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": 0,
+      "day": 12,
+      "text": "got the CS email thread as backup, issuing a $2,100 credit memo to clear the residual aging"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": 0,
+      "day": 14,
+      "text": "Dutch BTW filing wrapped up with zero variance against the EU sales ledger export"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": 0,
+      "day": 15,
+      "text": "anyone have the latest EU DPA link handy? Eastport Shipping's Rotterdam office just asked to sign it"
+    },
+    {
+      "channel": "#policy-updates",
+      "staff_group": "sre",
+      "month_offset": 0,
+      "day": 16,
+      "text": "Security Policy Reminder: customer billing contacts requesting bank detail changes must pass out-of-band voice verification before treasury updates any payout or remittance profile."
+    },
+    {
+      "channel": "#billing-incidents",
+      "staff_group": "sre",
+      "month_offset": 0,
+      "day": 18,
+      "text": "all scheduled billing jobs green post-patch; invoice queue latency is back under 400ms"
+    },
+    {
+      "channel": "#revops",
+      "staff_group": "revops",
+      "month_offset": 0,
+      "day": 19,
+      "text": "dropped the updated Q4 territory coverage sheet in the shared folder — ping me if any named accounts look orphaned"
+    },
+    {
+      "channel": "#finance-treasury",
+      "staff_group": "finance",
+      "month_offset": 0,
+      "day": 20,
+      "text": "afternoon treasury sweep executed cleanly; cash runway ahead of next week's payroll cycle looks solid"
+    },
+    {
+      "channel": "#sales-deals",
+      "staff_group": "ae",
+      "month_offset": 0,
+      "day": 22,
+      "text": "nice late-month win — Broadleaf Print signed their expansion order ahead of their fiscal cutoff"
+    },
+    {
+      "channel": "#tax-compliance",
+      "staff_group": "finance",
+      "month_offset": 0,
+      "day": 25,
+      "text": "fyi Granite State Energy sent over an updated New Hampshire entity certificate; saved in the audit folder"
+    }
+  ],
+  "tickets": [
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "billing_adjusted",
+      "subject": "Missing PO {po_num} on {month} statement",
+      "customer_body": "Hi Billing — our AP portal auto-rejected the {month} invoice for {company} because {po_num} was omitted from the PDF header. Please reissue with {po_num} added so we can clear the Friday payment batch.\n\nThanks,\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we updated the {month} statement for {company} to show PO {po_num} in the billing reference header and re-sent the revised PDF to your AP inbox."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "wire_reconciled",
+      "subject": "Wire transfer confirmation for {month} renewal — {company}",
+      "customer_body": "Good morning,\n\nOur treasury team executed the international wire for {company}'s {month} billing cycle three business days ago, yet the portal still reflects an open balance. Could you kindly verify receipt and send a cleared statement for our audit folder?\n\nKind regards,\n{contact_first}",
+      "agent_reply": "Hello {contact_first}, thank you for sending the remittance details. We located the incoming wire, matched it to {company}'s {month} statement, and emailed your stamped paid receipt."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "low",
+      "resolution_code": "billing_adjusted",
+      "subject": "Updated W-9 and tax-exempt adjustment for {company}",
+      "customer_body": "We onboarded a new ERP vendor master this week and need your current-year signed W-9 plus removal of state sales tax from our {month} bill since our exemption certificate is on file.\n\n- {contact_first}",
+      "agent_reply": "Hi {contact_first}, I have attached our signed current-year W-9, verified {company}'s exemption certificate, and issued a tax credit adjustment for the {month} statement."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "billing_adjusted",
+      "subject": "Fwd: Unapplied credit memo still sitting on {company} ledger",
+      "customer_body": "Forwarding from our controller — why wasn't our prior downgrade credit applied against the {month} invoice automatically? Please net it out before our payment run.\n\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, the earlier seat-reduction credit remained unapplied on {company}'s account. We have applied the full credit balance to the {month} statement and sent an updated balance-due copy."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "high",
+      "resolution_code": "billing_adjusted",
+      "subject": "Card retry failed after corporate Amex replacement",
+      "customer_body": "{company} rotated our corporate card last week after fraud alerts and your {month} auto-charge bounced. I just entered the new card in the billing tab — please trigger a manual retry today so service is not interrupted.\n\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we ran a manual retry against the updated payment method on file for {company}. The charge succeeded and your subscription is back in good standing."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "billing_adjusted",
+      "subject": "Enabling hipaa_compliance add-on mid-cycle for {company}",
+      "customer_body": "Hello,\n\nOur clinical compliance team requires BAA coverage and the hipaa_compliance add-on enabled before next Monday's clinic go-live. Can you confirm whether mid-month activation prorates cleanly onto our {month} cycle?\n\nBest,\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, yes — we provisioned hipaa_compliance for {company} with prorated billing aligned to your {month} cycle, and our legal team countersigned the BAA in your portal."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "high",
+      "resolution_code": "billing_adjusted",
+      "subject": "Urgent: EU data residency requires dedicated_region SKU",
+      "customer_body": "We are failing a customer infosec checklist because our telemetry cluster is not pinned under dedicated_region yet. Can billing unlock the SKU today and reconcile the mid-term adjustment on our next cycle?\n\nThanks,\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we approved the mid-term add-on for {company}, enabled dedicated_region provisioning with engineering, and adjusted your billing schedule accordingly."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "wire_reconciled",
+      "subject": "Intermediary bank fee deduction on {month} wire",
+      "customer_body": "Dear Billing Team,\n\nNotice that our {month} wire appears partially unpaid due to an intermediary SWIFT lifting fee withheld in transit. As our master agreement covers bank charges under shared routing, could you waive the small variance so the invoice closes?\n\nBest regards,\n{contact_first}",
+      "agent_reply": "Hello {contact_first}, we confirmed the incoming SWIFT wire for {company}, absorbed the intermediary bank lifting fee per your agreement, and marked the {month} balance fully settled."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "low",
+      "resolution_code": "billing_adjusted",
+      "subject": "Seat count true-down before {company} annual renewal",
+      "customer_body": "Hi there,\n\nWe finished our quarterly license audit at {company} and have several dormant contractor seats we want removed ahead of the {month} annual renewal. Could you refresh the renewal quote with the lower seat count?\n\nRegards,\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we removed the inactive seats from {company}'s upcoming renewal schedule and sent an updated annual quote reflecting the revised headcount."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "high",
+      "resolution_code": "billing_adjusted",
+      "subject": "Runaway retry loop caused API traffic spike on {month} bill",
+      "customer_body": "Hey support — one of our warehouse scanners got stuck in a tight retry loop over the weekend and hammered the ingestion endpoint. Is there any chance of a one-time overage forgiveness on the {month} usage line?\n\nAppreciate the help,\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we reviewed the burst logs on {company}'s workspace and confirmed it was a single-device retry loop. We applied a one-time usage credit to clear the {month} overage."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "billing_adjusted",
+      "subject": "Adding enterprise_sso under PO {po_num} for {company}",
+      "customer_body": "Hello,\n\nSecurity mandates Okta SAML enforcement across all vendor tools by month-end. Please add the enterprise_sso SKU to {company}'s subscription and reference {po_num} on the prorated amendment.\n\nThank you,\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, enterprise_sso is now active for {company}, and we issued the prorated amendment citing PO {po_num} as requested."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "high",
+      "resolution_code": "wire_reconciled",
+      "subject": "Duplicate wire sent for {month} invoice — please check",
+      "customer_body": "Our treasury desk accidentally released the {month} wire batch twice yesterday morning. Please confirm you see both settlements for {company} and apply the second payment as an advance credit rather than refunding to bank.\n\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we confirmed both wire settlements on {company}'s account. The first settled the {month} invoice in full, and the duplicate remittance has been posted as an unapplied credit for next cycle."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "high",
+      "resolution_code": "billing_adjusted",
+      "subject": "Need 24/7 SLA via premium_support before cutover",
+      "customer_body": "We are migrating cold-chain sensors across twelve depots this weekend and cannot risk standard ticket turnaround. Please activate premium_support on {company}'s plan immediately and adjust our {month} billing.\n\n- {contact_first}",
+      "agent_reply": "Hi {contact_first}, we upgraded {company} to premium_support immediately and posted the prorated add-on adjustment to your {month} billing cycle."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "low",
+      "resolution_code": "wire_reconciled",
+      "subject": "Bank details confirmation for {company} wire setup",
+      "customer_body": "Good afternoon,\n\nBefore releasing our {month} wire, our internal controls require written verification of your USD beneficiary routing and SWIFT code on letterhead, along with confirmation of our prior test micro-wire.\n\nMany thanks,\n{contact_first}",
+      "agent_reply": "Hello {contact_first}, we confirmed receipt of {company}'s verification micro-wire and attached our signed bank-detail verification letter and current W-9."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "billing_adjusted",
+      "subject": "Missing credit after {company} switched from monthly to annual",
+      "customer_body": "When {company} moved to annual billing in {month}, we had already paid the overlapping monthly cycle. That overlap has not been credited back on our ledger yet — please check and adjust.\n\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we audited the overlap from {company}'s switch to annual billing in {month} and issued a prorated credit adjustment to offset the duplicate period."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "billing_adjusted",
+      "subject": "Fwd: Dunning notice sent to former controller at {company}",
+      "customer_body": "Why are automated card-retry dunning emails still going to a departed employee? Update our billing contact to me, retry the backup card on file, and waive the late retry fee.\n\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we updated {company}'s primary billing contact to your address, processed the payment via the backup card on file, and waived the late fee."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "low",
+      "resolution_code": "billing_adjusted",
+      "subject": "Retention period question on audit_log_archive SKU",
+      "customer_body": "Hi Billing,\n\nOur external auditors asked whether the audit_log_archive add-on covers seven-year immutable retention and if we can add it to {company}'s {month} renewal under {po_num}.\n\nBest,\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, yes — audit_log_archive provides seven-year immutable retention. We added the SKU to {company}'s {month} renewal schedule under PO {po_num}."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "wire_reconciled",
+      "subject": "Unallocated {month} wire from {company} treasury",
+      "customer_body": "Our bank forgot to put the statement number in the wire memo field for our {month} payment. Attached is the Fedwire trace number — please match it to {company}'s open invoice so collections emails stop.\n\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, thanks for the Fedwire trace. We matched the unallocated remittance to {company}'s {month} statement and paused all automated reminders."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "low",
+      "resolution_code": "billing_adjusted",
+      "subject": "Itemized tax receipt needed for {month} audit",
+      "customer_body": "Hello,\n\nFor our statutory VAT filing, could you reissue the {month} paid receipt for {company} with our corporate tax registration ID printed in the customer address block?\n\nThank you,\n{contact_first}",
+      "agent_reply": "Hello {contact_first}, we added {company}'s tax registration ID to your billing profile and reissued the itemized {month} tax receipt."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "billing_adjusted",
+      "subject": "Splitting {month} invoice across two POs including {po_num}",
+      "customer_body": "Hi team,\n\n{company}'s Finance reorganized cost centers mid-quarter and needs our {month} add-on charges billed separately under {po_num} while base seats stay on the master PO. Can you split and reissue?\n\nThanks,\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we split the add-on line items onto a separate statement referencing {po_num} and adjusted the base {month} invoice accordingly."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "high",
+      "resolution_code": "wire_reconciled",
+      "subject": "Fwd: Wire cleared bank — restore {company} sandbox seats",
+      "customer_body": "Our quarter-end wire finally cleared treasury this morning after a two-day compliance hold. Please reconcile the payment immediately and restore full seat provisioning for {company}.\n\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we reconciled the incoming wire on {company}'s account, cleared the past-due status, and restored all workspace seats."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "billing_adjusted",
+      "subject": "API webhook burst billed twice on {month} summary",
+      "customer_body": "Looking at {company}'s {month} usage export, batch webhook deliveries appear counted under both standard API calls and bulk ingestion. Can billing review and correct the line item?\n\n- {contact_first}",
+      "agent_reply": "Hi {contact_first}, good catch — a metering mapping overlap double-counted webhook batches in {month}. We corrected the metering rule and credited the overbilled portion."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "billing_adjusted",
+      "subject": "Card was charged before {company} credit balance was applied",
+      "customer_body": "Your system retried our corporate card for the full {month} balance even though {company} had a service credit pending from last month's SLA miss. Please refund the difference so our ledger balances.\n\n{contact_first}",
+      "agent_reply": "Hi {contact_first}, we see the timing overlap between the SLA credit and the scheduled card retry. We refunded the excess card charge back to {company}'s corporate card."
+    },
+    {
+      "status": "resolved",
+      "queue": "billing_support",
+      "priority": "medium",
+      "resolution_code": "wire_reconciled",
+      "subject": "Consolidated wire covering {company} and regional depot",
+      "customer_body": "Good morning,\n\nWe sent a single consolidated wire this week meant to settle both {company}'s {month} statement and our regional subsidiary's add-on bill. Please confirm allocation across both ledgers.\n\nWarm regards,\n{contact_first}",
+      "agent_reply": "Hello {contact_first}, we located the consolidated wire and allocated the funds across both {company}'s {month} statement and the regional add-on balance as instructed."
+    },
+    {
+      "status": "open",
+      "queue": "sales_ops",
+      "priority": "medium",
+      "subject": "Annual renewal seat quote for {company} expansion",
+      "customer_body": "Hi Sales Ops — {company} is acquiring two regional warehouses next quarter and we need an updated annual renewal quote reflecting fifty additional field seats plus enterprise_sso before board sign-off on Friday.\n\nBest,\n{contact_first}"
+    },
+    {
+      "status": "pending_approval",
+      "queue": "billing_support",
+      "priority": "medium",
+      "subject": "Request to apply unapplied credit memo to {month} statement",
+      "customer_body": "Hello Billing,\n\nWe noticed an unapplied credit balance still sitting on {company}'s account from our earlier seat reduction. Could you route an adjustment to apply it against the {month} renewal invoice and send a revised PDF?\n\nThanks,\n{contact_first}"
+    },
+    {
+      "status": "escalated",
+      "queue": "collections",
+      "priority": "high",
+      "subject": "Fwd: Automated suspension warning despite PO {po_num} in flight",
+      "customer_body": "Escalating this immediately — {company} received a service-suspension notice today even though PO {po_num} was approved last week and our wire is queued in tomorrow's treasury run. Hold any account lock immediately.\n\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "low",
+      "subject": "Updated W-9 and ACH remittance form needed for {month} audit",
+      "customer_body": "Good morning,\n\nOur external auditors are completing {company}'s annual vendor compliance review and requested a freshly dated W-9 plus an official tax receipt for our {month} payment.\n\nKind regards,\n{contact_first}"
+    },
+    {
+      "status": "pending_approval",
+      "queue": "sales_ops",
+      "priority": "high",
+      "subject": "Mid-term add-on pricing for dedicated_region and hipaa_compliance",
+      "customer_body": "Hi team,\n\nA hospital network client just required both dedicated_region isolation and hipaa_compliance before signing our MSA. Please prepare a prorated mid-term quote under {po_num} for {company} leadership approval.\n\nRegards,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "collections",
+      "priority": "high",
+      "subject": "Second card retry failed on {company} corporate Visa",
+      "customer_body": "Our corporate card issuer flagged the {month} renewal charge as an unrecognized recurring merchant and blocked the second retry. Please send a secure payment link or wire instructions so we do not hit collections hold.\n\n- {contact_first}"
+    },
+    {
+      "status": "escalated",
+      "queue": "billing_support",
+      "priority": "high",
+      "subject": "Unexplained API traffic spike tripping rate limits in production",
+      "customer_body": "Our dispatch integration started seeing burst throttling and huge API traffic projections on {company}'s usage dashboard since Tuesday. Need engineering and billing to verify whether our telemetry client is over-polling or if our tier cap changed.\n\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "medium",
+      "subject": "Wire sent yesterday for {month} balance — awaiting confirmation",
+      "customer_body": "Hi AP/AR,\n\n{company}'s treasury released the wire for our {month} statement yesterday afternoon. Let me know once it posts on your end so I can close out the accrual.\n\nThanks,\n{contact_first}"
+    },
+    {
+      "status": "pending_approval",
+      "queue": "sales_ops",
+      "priority": "low",
+      "subject": "Evaluating audit_log_archive and premium_support for Q4",
+      "customer_body": "Hello,\n\nDuring {company}'s upcoming annual renewal planning, IT Security wants ballpark pricing for bundling audit_log_archive and premium_support alongside our existing seat tier. No changes yet — just need numbers for budget prep.\n\nBest,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "collections",
+      "priority": "medium",
+      "subject": "Need PO {po_num} added before AP can clear overdue {month} bill",
+      "customer_body": "The only reason {company}'s {month} balance is aging past due is that your original PDF lacked {po_num}. Add {po_num} to the invoice and resend to AP so we can release payment this week.\n\n{contact_first}"
+    },
+    {
+      "status": "escalated",
+      "queue": "sales_ops",
+      "priority": "high",
+      "subject": "Fwd: Renewal seat quote discrepancy vs signed order form",
+      "customer_body": "Forwarding to Sales Ops — the auto-generated annual renewal quote for {company} shows list pricing instead of our negotiated enterprise discount and omits our pre-negotiated API traffic allowance. Needs fixing before we sign.\n\n{contact_first}"
+    },
+    {
+      "status": "pending_approval",
+      "queue": "collections",
+      "priority": "medium",
+      "subject": "Payment plan and 15-day extension request on {month} wire",
+      "customer_body": "Good afternoon,\n\nDue to an ERP migration freeze at {company} this week, our treasury wire batch is delayed until the fifteenth. Could Collections approve a brief grace extension on the {month} statement without triggering dunning lock?\n\nSincerely,\n{contact_first}"
+    }
+  ]
+}

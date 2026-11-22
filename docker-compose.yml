@@ -1,0 +1,12 @@
+services:
+  saas-gym:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: saas-gym:1.0.0
+    ports:
+      - "8000:8000"
+    environment:
+      - SAAS_GYM_DEFAULT_SPLIT=eval_gold
+      - SAAS_GYM_REWARD_MODE=binary
+    restart: unless-stopped
