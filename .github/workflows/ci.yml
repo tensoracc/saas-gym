@@ -25,7 +25,11 @@ jobs:
       - name: Install package with OpenEnv, Gym & Verifiers extras
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[openenv,gym,verifiers]"
+          if [ "${{ matrix.python-version }}" = "3.10" ]; then
+            pip install -e ".[openenv,gym]"
+          else
+            pip install -e ".[openenv,gym,verifiers]"
+          fi
 
       - name: Run quickstart smoke test
         run: python examples/quickstart.py

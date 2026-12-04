@@ -3,10 +3,17 @@
 from __future__ import annotations
 
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
 from unittest import mock
+
+try:
+    import tomllib  # Python 3.11+
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
+    try:
+        import tomli as tomllib  # type: ignore[no-redef]
+    except ModuleNotFoundError:
+        tomllib = None  # type: ignore[assignment]
 
 import saas_gym.env as env_mod
 from saas_gym.env import SaaSGymEnv, resolve_split_path
@@ -123,15 +130,22 @@ class TestSecurityAndPackaging(unittest.TestCase):
         for pat in ("studio/", "data/pro_*.jsonl", ".env", ".agents/", "eval_outputs/"):
             self.assertIn(pat, dockerignore)
 
-        pyproj = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        pkg_includes = pyproj["tool"]["setuptools"]["packages"]["find"]["include"]
-        self.assertEqual(pkg_includes, ["saas_gym*"])
-        pkg_data = pyproj["tool"]["setuptools"]["package-data"]["saas_gym"]
-        self.assertIn("data/eval_gold.jsonl", pkg_data)
-        self.assertIn("world_corpus.json", pkg_data)
-        for extra in ("eval", "all"):
-            deps = pyproj["project"]["optional-dependencies"][extra]
-            self.assertFalse(any(d.startswith("openai") for d in deps), f"Unused openai dep still in [{extra}].")
+        pyproj_text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        if tomllib is not None:
+            pyproj = tomllib.loads(pyproj_text)
+            pkg_includes = pyproj["tool"]["setuptools"]["packages"]["find"]["include"]
+            self.assertEqual(pkg_includes, ["saas_gym*"])
+            pkg_data = pyproj["tool"]["setuptools"]["package-data"]["saas_gym"]
+            self.assertIn("data/eval_gold.jsonl", pkg_data)
+            self.assertIn("world_corpus.json", pkg_data)
+            for extra in ("eval", "all"):
+                deps = pyproj["project"]["optional-dependencies"][extra]
+                self.assertFalse(any(d.startswith("openai") for d in deps), f"Unused openai dep still in [{extra}].")
+        else:
+            self.assertIn('include = ["saas_gym*"]', pyproj_text)
+            self.assertIn("data/eval_gold.jsonl", pyproj_text)
+            self.assertIn("world_corpus.json", pyproj_text)
+            self.assertNotIn('"openai>=', pyproj_text)
 
 
 if __name__ == "__main__":
