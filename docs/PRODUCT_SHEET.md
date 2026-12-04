@@ -1,6 +1,6 @@
 # SaaS-Gym & SaaS-Gym Pro — Technical Product Sheet
 
-**Deterministic Multi-System B2B SaaS Revenue Operations RL Environments**  
+**Enterprise B2B SaaS RevOps, Billing & Support Ops RL Environment**  
 **Tensoracc** · [tensora.cc](https://tensora.cc) · [github.com/tensoracc/saas-gym](https://github.com/tensoracc/saas-gym) · [shahid@tensora.cc](mailto:shahid@tensora.cc)
 
 ---
@@ -16,9 +16,9 @@ At **Tensoracc**, we design reinforcement learning environments around **meaning
 ## 2. What Makes `SaaS-Gym` Production-Grade
 
 ### Real Multi-System State & Enterprise Noise
-- **18-Table Isolated In-Memory SQLite World:** Every episode clones a deterministic, thread-local SQLite snapshot containing **80 background B2B SaaS companies** across 6 months of billing, AR, contract, subscription, add-on, usage, chargeback, Slack, and helpdesk history (`~1,590+` background rows) plus scenario entities and **15 versioned corporate policy wiki pages** (`11` active 2026 policies + `4` deprecated 2025 archival docs).
-- **34 Typed OpenAI / MCP Tools (`17` Read + `17` Write):** Full operational surface across CRM, Contract Lifecycle (`active`, `expired`, `draft`), Recurring Add-On SKUs, Cursor-Paginated Usage Metering (`limit=50`), SLA Incident Logs, Chargeback Representment, Finance Approvals, Billing/AR Ledger, Helpdesk, 6 Internal Slack Channels, and Policy Wiki.
-- **Zero Primary-Key Spoilers:** Tickets and Slack threads reference legal entity names, contacts, bare VAT numbers, and wire references—never internal `account_id` keys. Agents must resolve entities, paginate past `120+` usage events, filter `160+` background Slack posts, ignore expired/draft contracts and unauthorized AE chatter, and leave sister-entity decoys untouched.
+- **18-Table Isolated In-Memory SQLite World:** Every episode clones a deterministic, process-wide thread-safe LRU SQLite snapshot containing **60–72 per-episode seeded background B2B SaaS companies** (drawn from a **400+ grounded company pool** with dynamic stem exclusion, varied corporate domains, and strict `<= current_date` temporal causality) across 6 months of billing, AR, contract, subscription, add-on, usage, chargeback, Slack, and helpdesk history plus scenario entities and **15 versioned corporate policy wiki pages** (`11` active policies + `4` deprecated archival docs).
+- **34 Typed OpenAI / MCP Tools (`17` Read + `17` Write):** Full operational surface with strict upfront JSON-Schema validation and SQLite `CHECK`/`FK` integrity across CRM, Contract Lifecycle (`active`, `expired`, `draft`), Recurring Add-On SKUs, Cursor-Paginated Usage Metering (`limit=50`), SLA Incident Logs, Chargeback Representment, Finance Approvals, Billing/AR Ledger, Helpdesk, 6 Internal Slack Channels, and Policy Wiki.
+- **Zero Primary-Key or Fingerprint Spoilers:** Tickets and Slack threads reference legal entity names, contacts, bare VAT numbers, and wire references—never internal `account_id` keys. Bijective opaque IDs (`opaque_ids=True` by default) uniformly alias every table primary key, `usage_events.idempotency_key`, wire references, and runtime `_next_id` outputs while jittering `:SSZ` timestamps and seeding background `open` chargebacks, `pending` approvals, and same-week `open` tickets.
 - **Stateful Multi-Turn Interactivity:** Deterministic `stakeholder_rules` simulate live `#finance-treasury` FX wire clearing, live `#tax-compliance` VIES/HMRC checks, and 1–2 turn customer clarifications—persisted directly into the episode database and verified causally via `required_triggered_rules`.
 
 ### 0-Cent Deterministic RLVR Verification (Zero LLM Judges)
@@ -43,9 +43,9 @@ Additional verifier controls enforce non-empty public replies, closing-reply fac
 
 ---
 
-## 3. Verified Quality Assurance: 8-Point Automated Gate + SME Readback
+## 3. Verified Quality Assurance: 10-Point Automated Gate + SME Readback
 
-Every task shipped in `SaaS-Gym` and `SaaS-Gym Pro` passes an **8-point automated QA gate** plus a **mandatory line-by-line SME adversarial readback** before packaging:
+Every task shipped in `SaaS-Gym` and `SaaS-Gym Pro` passes a **10-point automated QA gate (`--strict-hygiene`)** plus a **mandatory line-by-line SME adversarial readback** before packaging:
 
 | QA Pillar | What Is Verified |
 | :--- | :--- |
@@ -53,10 +53,12 @@ Every task shipped in `SaaS-Gym` and `SaaS-Gym Pro` passes an **8-point automate
 | **2. Bit-Identical Determinism** | Repeated resets and trajectory replays produce bit-identical SQLite `SHA-256` state hashes across multi-thread concurrency soaks (`0` hash errors, `0` unclosed SQLite handles). |
 | **3. Trivial-Baseline `0.0` Floor** | No-Op, Random, and Keyword-Spammer red-team bots verified at `0.0` in **both** `binary` and `shaped` modes. |
 | **4. 100% Tool-Only Reference Oracle** | Every task is solved strictly through `env.step()` observations (zero privileged DB peeking) to `strict_pass = True` (`1.0`, `0`-cent exact, `0` violations). |
-| **5. Step-Budget Calibration** | Episode horizons calibrated to `1.9×–5.0×` verified oracle trajectory length (`42–80` steps depending on difficulty tier). |
+| **5. Step-Budget Calibration** | Episode horizons calibrated to `1.9×–5.0×` verified oracle trajectory length (`38–88` steps depending on difficulty tier). |
 | **6. Cross-Pack Anti-Contamination** | Enforced `0` overlap on `task_id`, `seed`, and company entity names between commercial Pro packs and public `eval_gold`. |
-| **7. Structural Uniqueness Audit** | Pairwise Jaccard fingerprinting across topology, jurisdictions, systems, and mechanics (hard cap `< 0.75`; verified `<= 0.39` across current packs). |
+| **7. Structural Uniqueness Audit** | Pairwise Jaccard fingerprinting across topology, jurisdictions, systems, and mechanics (hard cap `< 0.75`), with deterministic stratified subset selection for evaluation trial packs. |
 | **8. Verifier Mutation Tightness (`envaudit_saas.py`)** | Systematically injects `+1¢` errors, dropped/duplicated rows, spurious add-ons, untouched-column corruption, bypassed stakeholder rules, blank/vague replies, forbidden claims, unauthorized credit notes, collateral damage, and audit violations into every oracle's passing state—requiring **100% rejection (`0 SLACK`, `0 DEGENERATE-ACCEPT`)** and **`0.000` shaped reward** on all hard-guardrail and no-op mutants. |
+| **9. Static SME Hygiene Lint** | Automated checks blocking brittle reply-fact phrasing, fragile negation traps, missing tolerance bands, unverified `required_triggered_rules` alignment, and ungrounded policy references. |
+| **10. Buyer-Grade Realism & Anti-Fingerprint Lint** | Enforces canonical background-DB parity (AE `owner_email`, `INTERNAL_STAFF` Slack/stakeholder authors, canonical `PO-YYYY-DDDD` & 6-digit wire references, canonical chargeback reason codes), blocks raw snake_case SKUs/DB jargon/rubric-ID coaching/machine dates in customer prose, and caps pack-wide stylistic fingerprints (`cookie-cutter openings <= 20%`, `em-dash rate <= 35%`, `raw inv_* in first ticket <= 25%`). |
 | **+ Line-by-Line SME Adversarial Readback** | Manual audit of every ticket, Slack thread, contract clause, and arithmetic step against the **Two-Human-SME Unambiguity Standard**. |
 
 ---
@@ -68,16 +70,16 @@ All figures below are directly measured from the current certified builds and re
 | Metric | `SaaS-Gym` Open Baseline (`eval_gold`) | `SaaS-Gym Pro Trial` (`pro_trial`) | `SaaS-Gym Pro Suite` (Commercial Delivery) |
 | :--- | :--- | :--- | :--- |
 | **Distribution & License** | Open-source MIT (`data/eval_gold.jsonl`) | Private Commercial Evaluation Pack (`data/pro_trial.jsonl`) | Private Commercial Pack (`120` bespoke tasks) or Custom Domain Environments |
-| **Task Count & Difficulty Mix** | `15` bespoke tasks (`1` Medium, `14` Hard) | `10` bespoke tasks (`2` Easy, `5` Medium, `3` Hard) | Progressive Easy / Medium / Hard curriculum across milestone batches |
-| **Temporal Coverage** | `2` calendar months (`2026-09`, `2026-10`) | `10` distinct calendar months (`Feb–Dec`, incl. 28-day Feb & `2026→2027` rollover) | Full-year calendar spread across 28/30/31-day months & fiscal rollovers |
-| **Step Horizons** | `60–80` steps (Oracle mean `21.6` steps) | `42–80` steps (Oracle `14–34` steps) | Tier-calibrated (`~2.4×–3.5×` oracle headroom) |
-| **Max Pairwise Jaccard** | `0.312` within pack | `0.294` within Pro · `0.385` vs. `eval_gold` | Hard ceiling `< 0.75` (target `<= 0.45`) |
+| **Task Count & Difficulty Mix** | `15` bespoke tasks (`1` Medium, `14` Hard) | `10` bespoke tasks (`2` Easy, `5` Medium, `3` Hard) | `120` bespoke tasks (`24` Easy, `60` Medium, `36` Hard) |
+| **Temporal Coverage** | `2` calendar months (`2026-09`, `2026-10`) | `8` distinct calendar months (`2026–2030`, incl. 29-day leap Feb & cross-year rollovers) | `66` calendar months (`99` distinct dates across 28/29/30/31-day months & fiscal rollovers) |
+| **Step Horizons** | `60–80` steps (Oracle mean `21.6` steps) | `42–90` steps (calibrated to oracle trajectory length) | `38–90` steps (tier-calibrated `~2.0×–4.5×` oracle headroom) |
+| **Max Pairwise Jaccard** | `0.300` within pack | `0.200` within Pro · `0.571` vs. `eval_gold` | `0.714` within Pro · `0.571` vs. `eval_gold` (hard cap `< 0.75`) |
 | **Overlap with Public `eval_gold`** | *(Public baseline)* | **`0`** IDs · **`0`** seeds · **`0`** entity names | **`0`** IDs · **`0`** seeds · **`0`** entity names |
-| **Mutation Tightness (`envaudit_saas.py`)** | **`15/15 TIGHT`** (`438` mutants, `0 SLACK`, `54/54` hard-zero = `0.000`) | **`10/10 TIGHT`** (`290` mutants, `0 SLACK`, `43/43` hard-zero = `0.000`) | `100% TIGHT` (`0 SLACK`, `0 DEGENERATE-ACCEPT`) enforced per batch |
-| **Measured Reset Latency** | `14.1 ms` mean (`p95: 15.4 ms`, `120` eps × `8` threads) | `21.3 ms` mean (`p95: 26.8 ms`, `30` eps × `4` threads) | Same thread-local cached SQLite runtime (`~14–22 ms` typical) |
-| **Readiness Certificate** | `CERTIFIED READY` | `CERTIFIED READY` | Delivered with `PRODUCT_SHEET.md` & `readiness_audit.py` verification |
+| **Mutation Tightness (`envaudit_saas.py`)** | **`15/15 TIGHT`** (`529` mutants, `0 SLACK`, `0 DEGENERATE-ACCEPT`) | **`10/10 TIGHT`** (`317` mutants, `0 SLACK`, `0 DEGENERATE-ACCEPT`) | **`120/120 TIGHT`** (`3,792` mutants, `0 SLACK`, `0 DEGENERATE-ACCEPT`) |
+| **Warm Reset Performance** | Low single-digit ms (typically `~1–2 ms` via shared in-memory SQLite LRU snapshot cloning; hardware-dependent — benchmark locally via `eval/throughput_bench.py`) | Same shared LRU SQLite template pool | Same shared LRU SQLite template pool |
+| **Readiness Certificate** | `CERTIFIED READY` (all 4 adapters, 8 guardrails) | `CERTIFIED READY` | Delivered standalone with full runtime, dedicated Pro docs & local `readiness_audit.py` |
 
-### Pro Trial Evaluation Results (`data/pro_trial.jsonl`, 10 Private Tasks, `k=1`)
+### Reference Pro Trial Evaluation Results (10-Task Pro Trial Cohort, `k=1`)
 | Agent / Model | Strict Pass@1 | Mean Shaped Reward | Mean Steps | Critical Violations | Difficulty Breakdown |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | No-Op / Random / Keyword Spammer | `0.0%` (`0/10`) | `0.000` | — | `0` | `0/2` Easy · `0/5` Medium · `0/3` Hard |
@@ -99,8 +101,8 @@ To help evaluation and post-training teams scope `SaaS-Gym` accurately:
 
 - **Minimal Base Footprint:** Core runtime depends **only on `pydantic`**—no Postgres, Redis, or Docker required for local rollouts, with a clean modular tool package (`saas_gym/tools/`).
 - **Anti-Memorization & Multi-Turn RL Primitives Built In:** Seeded bijective opaque IDs **on by default** (`opaque_ids=True`, uniformly remapping all background & scenario IDs to eliminate `_bg_` and semantic prefix shortcuts), episode-scoped dynamic policy overrides (`policy_overrides` for autonomous limits & wire tolerances), step-invariant `canonical_state_hash` in `StepResult.info` for GiGPO / MT-GRPO credit assignment, and opt-in fault injection (`transient_errors=True`, `ambiguous_write_timeouts=True`) for reliability training and stress-testing.
-- **Native Adapters Included:** Direct Python (`SaaSGymEnv`), **OpenEnv** FastAPI + WebSocket server (`/ws`, `/reset`, `/step`, `/mcp/rpc`), **Prime Intellect `verifiers.v1`** (`SaaSGymTaskset`), **Gymnasium** (`SaaSGymnasiumEnv`), and **MCP JSON-RPC 2.0**.
-- **Built-In Evaluation Diagnostics:** Concurrent, rate-limited, resumable `eval/llm_runner.py` reporting `Pass@1`, `Pass@k`, `Pass^k`, critical violation rates, and a deterministic **10-category failure taxonomy**, plus offline GRPO group-variance diagnostics in `eval/readiness_audit.py`.
+- **Native Adapters Included:** Direct Python (`SaaSGymEnv`), **OpenEnv** FastAPI + WebSocket server (`/ws`, `/reset`, `/step`, `/state`, native `/mcp` + `/mcp/rpc`), **Prime Intellect `verifiers.v1`** (`SaaSGymTaskset`, `SaaSGymToolset`, `@vf.reward`/`@vf.metric`), **Gymnasium** (`SaaSGymnasiumEnv`, official `check_env()` certified), and **MCP JSON-RPC 2.0** (`tools`, `resources`, `prompts`).
+- **Built-In Evaluation Diagnostics:** Concurrent, rate-limited, fault-isolated, resumable `eval/llm_runner.py` reporting `Pass@1`, `Pass@k`, `Pass^k`, per-difficulty summaries, tokens/USD cost, tool-error rates, rubric sub-scores, critical violation rates, and a deterministic **10-category failure taxonomy**, plus offline GRPO group-variance diagnostics in `eval/readiness_audit.py`.
 - **Verify Any Pack Locally at `$0`:**
   ```bash
   python eval/readiness_audit.py --tasks-path data/pro_trial.jsonl
@@ -110,8 +112,8 @@ To help evaluation and post-training teams scope `SaaS-Gym` accurately:
 
 ## 7. Commercial Licensing & Custom Environments
 
-- **Evaluation Pack (`SaaS-Gym Pro Trial`, 10 Private Tasks):** Drop-in evaluation pack delivered with `README.md`, `PRODUCT_SHEET.md`, `LICENSE.md`, and independent `readiness_audit.py` verification.
-- **Full `SaaS-Gym Pro Suite` (`120` Bespoke Tasks):** Private, uncontaminated tasks delivered in verified milestone batches on the same 18-table / 34-tool runtime with a 30-day verifiable task bug-fix SLA.
+- **Evaluation Pack (`SaaS-Gym Pro Trial`, 10 Private Tasks):** Self-contained evaluation pack bundling the complete `saas_gym` runtime, all 4 adapters, `eval/` harness, `tests/`, unified `LICENSE`, and dedicated Pro documentation (`README.md`, `PRODUCT_SHEET.md`, `docs/`).
+- **Full `SaaS-Gym Pro Suite` (`120` Bespoke Tasks):** Self-contained private, uncontaminated suite bundling the complete runtime, adapters, evaluation harness, tests, unified `LICENSE`, and dedicated Pro documentation with a 30-day verifiable task bug-fix SLA.
 - **Custom Enterprise RL Environments:** End-to-end environment design, stateful database modeling, deterministic verifiers, and mutation-audited task suites built around your team's target operational domains (RevOps, FinOps, IT Ops, Procurement, Compliance, and Support).
 
 **Contact:** Tensoracc — [shahid@tensora.cc](mailto:shahid@tensora.cc) · [tensora.cc](https://tensora.cc) · [x.com/tensoracc](https://x.com/tensoracc)

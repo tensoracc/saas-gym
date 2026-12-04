@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "saas-gym"
 version = "1.0.0"
-description = "Multi-system B2B SaaS Billing, Revenue Operations (RevOps), and Support Escalation RL Environment with 0-cent deterministic SQLite verification."
+description = "Enterprise B2B SaaS RevOps, Billing & Support Ops RL Environment with 0-cent deterministic SQLite verification."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -54,7 +54,6 @@ gym = [
     "gymnasium>=1.0.0",
 ]
 eval = [
-    "openai>=1.30",
     "litellm>=1.40",
 ]
 all = [
@@ -64,7 +63,6 @@ all = [
     "httpx>=0.27",
     "verifiers>=0.4.0",
     "gymnasium>=1.0.0",
-    "openai>=1.30",
     "litellm>=1.40",
 ]
 
@@ -74,7 +72,7 @@ saas-gym-mcp = "saas_gym.adapters.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["saas_gym*", "eval*"]
+include = ["saas_gym*"]
 
 [tool.setuptools.package-data]
-saas_gym = ["world_corpus.json"]
+saas_gym = ["world_corpus.json", "data/eval_gold.jsonl"]

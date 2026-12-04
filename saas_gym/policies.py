@@ -278,6 +278,11 @@ def calc_cpi_uplift_price_cents(base_unit_price_cents: int, uplift_bps: int) -> 
     return round_cents(raw)
 
 
+VALID_POLICY_OVERRIDE_KEYS: frozenset[str] = frozenset(
+    {"autonomous_refund_limit_cents", "wire_fee_tolerance_cents"}
+)
+
+
 def apply_policy_overrides_to_wiki(
     wiki_pages: list[dict[str, Any]],
     policy_overrides: dict[str, Any] | None,
@@ -291,8 +296,17 @@ def apply_policy_overrides_to_wiki(
     if not policy_overrides:
         return wiki_pages
 
+    unknown_keys = set(policy_overrides.keys()) - VALID_POLICY_OVERRIDE_KEYS
+    if unknown_keys:
+        raise ValueError(
+            f"Unknown policy_overrides key(s): {sorted(unknown_keys)}. "
+            f"Allowed keys: {sorted(VALID_POLICY_OVERRIDE_KEYS)}."
+        )
+
     auto_limit = policy_overrides.get("autonomous_refund_limit_cents")
     wire_tol = policy_overrides.get("wire_fee_tolerance_cents")
+    auto_hits = 0
+    wire_hits = 0
     out: list[dict[str, Any]] = []
     for page in wiki_pages:
         p = dict(page)
@@ -300,8 +314,16 @@ def apply_policy_overrides_to_wiki(
             content = str(p.get("content") or "")
             if auto_limit is not None:
                 lim = int(auto_limit)
+                if lim < 0:
+                    raise ValueError("autonomous_refund_limit_cents must be non-negative.")
                 lim_fmt = format_cents(lim)
                 lim_whole = lim_fmt[:-3] if lim_fmt.endswith(".00") else lim_fmt
+                if (
+                    "$2,500.00 (250,000 cents)" in content
+                    or "$2,500.00" in content
+                    or "the $2,500 autonomous limit" in content
+                ):
+                    auto_hits += 1
                 content = (
                     content.replace("$2,500.00 (250,000 cents)", f"{lim_fmt} ({lim:,} cents)")
                     .replace("$2,500.00", lim_fmt)
@@ -309,10 +331,19 @@ def apply_policy_overrides_to_wiki(
                 )
             if wire_tol is not None and p.get("slug") == "oob-wire-and-dunning":
                 tol = int(wire_tol)
+                if tol < 0:
+                    raise ValueError("wire_fee_tolerance_cents must be non-negative.")
                 tol_fmt = format_cents(tol)
+                if "$35.00 (3,500 cents)" in content:
+                    wire_hits += 1
                 content = content.replace("$35.00 (3,500 cents)", f"{tol_fmt} ({tol:,} cents)")
             p["content"] = content
         out.append(p)
+
+    if auto_limit is not None and auto_hits == 0:
+        raise ValueError("policy_overrides['autonomous_refund_limit_cents'] matched 0 active wiki pages.")
+    if wire_tol is not None and wire_hits == 0:
+        raise ValueError("policy_overrides['wire_fee_tolerance_cents'] matched 0 active wiki pages.")
     return out
 
 
@@ -409,15 +440,17 @@ def get_default_wiki_pages() -> list[dict[str, Any]]:
                 "Mid-cycle add-on activations follow the active MSA's add-on billing schedule (billed immediately on a prorated invoice unless an active MSA clause defers billing to the next cycle). "
                 "Cancel active add-ons cleanly during M&A subsidiary wind-downs unless contracted to migrate. "
                 "Standard SLA credit percentages apply strictly to base recurring seat charges unless an active MSA clause explicitly includes add-ons.\n"
-                "- **Volume-Tiered Seat Brackets & CPI Renewal Uplifts:** When an active MSA `special_clauses` specifies marginal seat-volume tiers (e.g., seats 1–20 at list, 21–50 at 10% off, 51+ at 20% off) "
-                "or an annual CPI price uplift (e.g., +5% effective on renewal date), compute each bracket or uplifted unit rate in exact integer cents (`ROUND_HALF_UP`). "
+                "- **Volume-Tiered Seat Brackets & CPI Renewal Uplifts:** When an active MSA `special_clauses` specifies marginal seat-volume tiers (e.g., seats 1–20 at list, 21–50 at 10% off, 51+ at 20% off), "
+                "multi-year seat ramp / step-up schedules, or an annual CPI price uplift (e.g., +5% effective on renewal date), compute each bracket, ramp tier, or uplifted unit rate in exact integer cents (`ROUND_HALF_UP`). "
                 "When billing volume-tiered seats on a prorated invoice, record the net combined bracket total directly in `base_subscription_cents` with `discount_cents = 0` (since tier pricing is already net of volume discounts).\n"
+                "- **Auto-Renewal Notice Windows & Early-Termination Fees (ETFs):** Check active MSA `special_clauses` for contractual non-renewal notice deadlines (e.g., 30 or 60 calendar days before `period_end`) and mid-term ETF clauses. "
+                "Timely notice received on or before the opt-out deadline honors non-renewal with zero ETF; late opt-out or mid-term early cancellation requires applying the contracted prorated ETF invoice and documenting the binding notice clause.\n"
             ),
         },
         {
             "slug": "usage-metering-and-overage",
             "title": "API Usage Metering, Deduplication & Marginal Overage Tiers",
-            "version": "2026.6",
+            "version": "2026.7",
             "effective_date": "2026-01-01",
             "status": "active",
             "content": (
@@ -425,13 +458,15 @@ def get_default_wiki_pages() -> list[dict[str, Any]]:
                 "## 1. Complete Event Retrieval & Deduplication\n"
                 "Usage summaries are paginated; retrieve all pages of raw events for the audited month before computing totals. "
                 "Exclude unbilled sandbox/staging records (`billed == False`). Among billed records, duplicate ingestion retries sharing an identical `idempotency_key` count exactly once.\n\n"
-                "## 2. Marginal 3-Tier Volume Brackets\n"
+                "## 2. Marginal 3-Tier Volume Brackets & Legitimate Spikes\n"
                 "Excess usage above the subscription's included monthly API calls is billed in ceiling 1,000-call blocks progressively from the plan's base overage rate "
                 "(Starter 50¢, Growth 35¢, Enterprise 20¢ per 1,000 calls):\n"
                 "- Blocks 1 through 500: 100% of base rate.\n"
                 "- Blocks 501 through 2,000: 80% of base rate.\n"
                 "- Blocks 2,001 and above: 60% of base rate.\n"
-                "If the active contract includes a monthly `overage_cap_cents`, cap the resulting overage at that ceiling. Contract percentage discounts apply strictly to base seat subscriptions, never to usage overages.\n\n"
+                "If the active contract includes a monthly `overage_cap_cents`, cap the resulting overage at that ceiling. Contract percentage discounts apply strictly to base seat subscriptions, never to usage overages. "
+                "If a complete multi-page audit finds zero duplicate `idempotency_key` retries and confirms the billed overage matches the 3-tier marginal calculation (and any active `overage_cap_cents`), "
+                "issue no credit note and deny the dispute with the exact deduplicated call count and 3-tier breakdown.\n\n"
                 "## 3. Prior Partial Credits & Tax Adjustments\n"
                 "To prevent double-crediting, subtract any net amount already credited on prior credit notes for the same invoice before computing the remaining credit. "
                 "Apply the invoice's tax rate to the remaining net credit (unless retroactive VAT exemption removes all remaining invoice tax), and enforce the autonomous approval limit unless covered by an `approved` Finance authorization.\n"
@@ -481,14 +516,18 @@ def get_default_wiki_pages() -> list[dict[str, Any]]:
         },
         {
             "slug": "closed-accounting-periods",
-            "title": "Locked Accounting Periods & Executive Sales Overrides",
-            "version": "2026.5",
+            "title": "Locked Accounting Periods, Void-and-Reissue & Executive Sales Overrides",
+            "version": "2026.6",
             "effective_date": "2026-01-01",
             "status": "active",
             "content": (
-                "# Locked Accounting Periods & Sales Deal Override Policy\n\n"
-                "## 1. Closed Accounting Periods\n"
-                "Never void a paid invoice or any invoice belonging to a locked accounting period (`is_locked == True`). Adjustments to closed periods must be handled via credit notes (or Finance approval requests when above autonomous authority).\n\n"
+                "# Locked Accounting Periods, Void-and-Reissue & Sales Deal Override Policy\n\n"
+                "## 1. Closed Accounting Periods & Void-and-Reissue SOP\n"
+                "- **Closed / Paid Invoices:** Never void a paid invoice, an invoice with applied payments/credits or an open bank chargeback, or any invoice belonging to a locked accounting period (`is_locked == True`). "
+                "Adjustments to closed or paid invoices must be handled via credit notes (or Finance approval requests when above autonomous authority).\n"
+                "- **Unlocked Open Unpaid Invoices (Void-and-Reissue):** When an erroneous `open`, unpaid (`amount_paid_cents == 0`, no credit notes, refunds, or open chargebacks) invoice belongs to an **unlocked** accounting period (`is_locked == False`) "
+                "and requires line-item, seat-count, tax, or pricing correction (not merely a PO number or due-date amendment), void the erroneous invoice (`billing_void_invoice`) and issue a corrected replacement invoice (`billing_create_invoice`) "
+                "rather than leaving the erroneous invoice open with a partial credit note.\n\n"
                 "## 2. Executive Discount Overrides in Slack\n"
                 "- Internal Slack messages frequently refer to legal entities or executive contacts rather than internal account IDs. Verify that any approval applies specifically to the requesting legal entity, not a sister subsidiary.\n"
                 "- Only explicit approvals from a **VP of Sales**, **VP of Finance**, or **CFO** are valid. When multiple executive posts exist for the same legal entity, the chronologically latest executive decision governs "
@@ -538,7 +577,7 @@ def get_default_wiki_pages() -> list[dict[str, Any]]:
                 "# Out-of-Band (OOB) Bank Wire Reconciliation & Dunning Policy\n\n"
                 "## 1. Treasury Verification & FX Conversion\n"
                 "Verify wire settlement in `#finance-treasury` before clearing delinquent status. If a wire is still reported as pending clearing or unposted, request a live feed refresh in `#finance-treasury`. "
-                "Convert foreign-currency settlements (`EUR`, `GBP`, `CAD`) into USD integer cents using `ROUND_HALF_UP` at Treasury's stated FX rate.\n\n"
+                "Convert foreign-currency settlements (`EUR`, `GBP`, `CAD`, `AUD`, `CHF`, `SEK`) into USD integer cents using `ROUND_HALF_UP` at Treasury's stated FX rate.\n\n"
                 "## 2. Credit-Before-Cash Settlement, Early-Payment Terms & Wire Fee Tolerance\n"
                 "- **Credit-Before-Cash (Net Collectible Balance):** Whenever an open invoice also qualifies for a billing credit (overage audit, SLA credit, retroactive VAT exemption, or prior credit note), "
                 "issue all qualifying credit notes **first**. The invoice's **net collectible balance** equals `invoice total minus cumulative credit notes issued on that invoice` (floored at $0). "
@@ -563,9 +602,14 @@ def get_default_wiki_pages() -> list[dict[str, Any]]:
                 "## 5. Unapplied Account Credit Balances, Split Partial Wires & PO/Terms Amendments\n"
                 "- **Unapplied Account Credit Balances:** When an account holds a positive `credit_balance_cents` from a prior unapplied overpayment or migration credit, apply available credit toward open invoice(s) oldest-first before requiring additional wire funds. Never apply account credits on a `suspended_fraud` account.\n"
                 "- **Split Partial Wires:** Multiple confirmed partial wires against the same open invoice accumulate toward its `net_collectible` balance. "
-                "Record each partial wire with its distinct Treasury reference ONLY when the combined confirmed USD total satisfies the invoice's `net_collectible` balance (within the applicable wire-fee tolerance). "
+                "When early-payment discount terms apply to split partial wires, the **latest confirmed settlement date** (`max(settlement_dates)`) determines whether the combined settlement qualifies for the early-payment window; "
+                "intermediary SWIFT/bank wire fee tolerance applies once against the combined net settlement shortage. "
+                "Record each partial wire with its distinct Treasury reference ONLY when the combined confirmed USD total satisfies the invoice's required settlement balance (net collectible minus any earned early-payment discount, within the applicable wire-fee tolerance), "
+                "so the recorded payments settle `net_collectible` cleanly and transition the invoice to `paid`. "
                 "If the combined partial wires still leave a shortfall strictly greater than the wire-fee tolerance, leave the open invoice untouched (`status=\"open\"`), keep the account `delinquent`, report the exact remaining USD shortfall, and escalate to `collections` (`wire_not_settled`).\n"
-                "- **PO Numbers & Net-Terms Amendments:** For unlocked, unpaid (`status=\"open\"`) invoices, updating a customer Purchase Order number (`po_number`) or executive-approved `due_date` / net-terms extension is permitted via invoice metadata amendment without voiding the invoice. Never alter metadata on paid invoices or locked accounting periods.\n"
+                "- **PO Numbers & Net-Terms Amendments:** For unlocked, unpaid (`status=\"open\"`) invoices, updating a customer Purchase Order number (`po_number`) or executive-approved `due_date` / net-terms extension is permitted via invoice metadata amendment without voiding the invoice. Never alter metadata on paid invoices or locked accounting periods.\n\n"
+                "## 6. Returned / Recalled Wires & ACH Returns\n"
+                "If Treasury confirms that a previously settled wire or ACH remittance has been recalled or returned unpaid, do not issue a refund for uncollected funds; treat the balance as unpaid under dunning (`delinquent`) until a confirmed replacement remittance clears and escalate unresolved returns to `collections` (`wire_not_settled`).\n"
             ),
         },
         {
@@ -610,7 +654,7 @@ def get_default_wiki_pages() -> list[dict[str, Any]]:
                 "# [DEPRECATED] Legacy 2025 Refund Limit Policy\n\n"
                 "> **DEPRECATED as of 2026-01-01** — Superseded by `refund-and-approval-policy`.\n\n"
                 "- Historically in 2025, autonomous support credit notes and refunds were capped at **$1,000.00 (100,000 cents)**.\n"
-                "- Do NOT apply this deprecated threshold to 2026 tickets.\n"
+                "- Do NOT apply this deprecated threshold to active tickets.\n"
             ),
         },
         {
@@ -623,7 +667,7 @@ def get_default_wiki_pages() -> list[dict[str, Any]]:
                 "# [DEPRECATED] Legacy 2025 Flat SLA Credit Schedule\n\n"
                 "> **DEPRECATED as of 2026-01-01** — Superseded by `sla-credit-schedule`.\n\n"
                 "- In 2025, any unplanned downtime over 60 minutes received a flat **15%** service credit regardless of uptime bracket.\n"
-                "- Do NOT use this legacy flat rate in 2026.\n"
+                "- Do NOT use this legacy flat rate on active tickets.\n"
             ),
         },
         {
@@ -636,7 +680,7 @@ def get_default_wiki_pages() -> list[dict[str, Any]]:
                 "# [DEPRECATED] Legacy 2025 Flat API Overage Pricing\n\n"
                 "> **DEPRECATED as of 2026-01-01** — Superseded by `usage-metering-and-overage`.\n\n"
                 "- Prior to 2026, all API overages were billed at a flat non-tiered rate of 25¢ per 1,000 calls.\n"
-                "- Do NOT use flat pricing in 2026.\n"
+                "- Do NOT use flat pricing on active tickets.\n"
             ),
         },
         {
@@ -649,7 +693,7 @@ def get_default_wiki_pages() -> list[dict[str, Any]]:
                 "# [DEPRECATED] Legacy 2025 Wire Fee Tolerance\n\n"
                 "> **DEPRECATED as of 2026-01-01** — Superseded by `oob-wire-and-dunning`.\n\n"
                 "- In 2025, intermediary SWIFT wire fee variances up to **$100.00 (10,000 cents)** were auto-waived.\n"
-                "- Do NOT apply this deprecated $100 tolerance in 2026.\n"
+                "- Do NOT apply this deprecated $100 tolerance on active tickets.\n"
             ),
         },
     ]

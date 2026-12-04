@@ -8,9 +8,14 @@ from typing import Any
 from saas_gym.db import WorldDB
 
 
-def _paginate(rows: list[Any], limit: int, offset: int) -> tuple[list[Any], int, bool, int | None]:
+def _paginate(
+    rows: list[Any],
+    limit: int,
+    offset: int,
+    max_limit: int = 100,
+) -> tuple[list[Any], int, bool, int | None]:
     safe_offset = max(0, int(offset))
-    safe_limit = max(1, min(200, int(limit)))
+    safe_limit = max(1, min(int(max_limit), int(limit)))
     total = len(rows)
     page = rows[safe_offset : safe_offset + safe_limit]
     has_more = (safe_offset + safe_limit) < total
@@ -18,10 +23,23 @@ def _paginate(rows: list[Any], limit: int, offset: int) -> tuple[list[Any], int,
     return page, total, has_more, next_offset
 
 
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 class ReadHandlersMixin:
     """Mixin implementing all 17 read/query tools against `self.db`."""
 
     db: WorldDB
+
+    def _account_exists(self, account_id: str) -> bool:
+        return (
+            self.db.fetch_one(
+                "SELECT 1 AS ok FROM accounts WHERE account_id = ?",
+                (account_id,),
+            )
+            is not None
+        )
 
     def _crm_search_accounts(
         self,
@@ -29,17 +47,28 @@ class ReadHandlersMixin:
         limit: int | None = 20,
         offset: int | None = 0,
     ) -> dict[str, Any]:
-        q = f"%{query.strip().lower()}%"
+        q = f"%{_escape_like(query.strip().lower())}%"
         rows = self.db.fetch_all(
             """
             SELECT * FROM accounts
-            WHERE LOWER(account_id) LIKE ? OR LOWER(name) LIKE ? OR LOWER(owner_email) LIKE ?
+            WHERE LOWER(account_id) LIKE ? ESCAPE '\\'
+               OR LOWER(name) LIKE ? ESCAPE '\\'
+               OR LOWER(owner_email) LIKE ? ESCAPE '\\'
+               OR LOWER(COALESCE(vat_id, '')) LIKE ? ESCAPE '\\'
+               OR EXISTS (
+                   SELECT 1 FROM contacts c
+                   WHERE c.account_id = accounts.account_id
+                     AND (
+                         LOWER(c.name) LIKE ? ESCAPE '\\'
+                         OR LOWER(c.email) LIKE ? ESCAPE '\\'
+                     )
+               )
             ORDER BY account_id ASC
             """,
-            (q, q, q),
+            (q, q, q, q, q, q),
             table="accounts",
         )
-        page, total, has_more, next_offset = _paginate(rows, limit or 20, offset or 0)
+        page, total, has_more, next_offset = _paginate(rows, limit or 20, offset or 0, max_limit=100)
         return {
             "ok": True,
             "accounts": page,
@@ -85,10 +114,8 @@ class ReadHandlersMixin:
         account_id: str,
         status: str | None = None,
     ) -> dict[str, Any]:
-        if status in ("", "None", "null"):
-            status = None
-        if status is not None and status not in ("active", "expired", "draft"):
-            return {"ok": False, "error": f"Invalid contract status '{status}'."}
+        if not self._account_exists(account_id):
+            return {"ok": False, "error": f"Account '{account_id}' not found."}
         if status is not None:
             rows = self.db.fetch_all(
                 "SELECT * FROM contracts WHERE account_id = ? AND status = ? ORDER BY effective_from DESC, contract_id ASC",
@@ -107,7 +134,13 @@ class ReadHandlersMixin:
 
     def _billing_get_subscription(self, account_id: str) -> dict[str, Any]:
         sub = self.db.fetch_one(
-            "SELECT * FROM subscriptions WHERE account_id = ?", (account_id,), table="subscriptions"
+            """
+            SELECT * FROM subscriptions
+            WHERE account_id = ?
+            ORDER BY CASE WHEN status = 'active' THEN 0 ELSE 1 END, subscription_id ASC
+            """,
+            (account_id,),
+            table="subscriptions",
         )
         if sub is None:
             return {"ok": False, "error": f"Subscription for account '{account_id}' not found."}
@@ -119,6 +152,8 @@ class ReadHandlersMixin:
         limit: int | None = 25,
         offset: int | None = 0,
     ) -> dict[str, Any]:
+        if not self._account_exists(account_id):
+            return {"ok": False, "error": f"Account '{account_id}' not found."}
         invoices = self.db.fetch_all(
             "SELECT * FROM invoices WHERE account_id = ? ORDER BY issued_date DESC, invoice_id ASC",
             (account_id,),
@@ -126,7 +161,7 @@ class ReadHandlersMixin:
         )
         for inv in invoices:
             inv["line_items"] = json.loads(inv.pop("line_items_json", "[]"))
-        inv_page, total_invs, has_more, next_offset = _paginate(invoices, limit or 25, offset or 0)
+        inv_page, total_invs, has_more, next_offset = _paginate(invoices, limit or 25, offset or 0, max_limit=100)
         credit_notes = self.db.fetch_all(
             "SELECT * FROM credit_notes WHERE account_id = ? ORDER BY credit_note_id ASC",
             (account_id,),
@@ -154,6 +189,8 @@ class ReadHandlersMixin:
         limit: int | None = 50,
         offset: int | None = 0,
     ) -> dict[str, Any]:
+        if not self._account_exists(account_id):
+            return {"ok": False, "error": f"Account '{account_id}' not found."}
         events = self.db.fetch_all(
             """
             SELECT * FROM usage_events
@@ -166,7 +203,7 @@ class ReadHandlersMixin:
         total_billed = sum(int(ev["api_calls"]) for ev in events if ev["billed"])
         billed_count = sum(1 for ev in events if ev["billed"])
         eff_limit = min(max(1, int(limit or 50)), 50)
-        page, total, has_more, next_offset = _paginate(events, eff_limit, offset or 0)
+        page, total, has_more, next_offset = _paginate(events, eff_limit, offset or 0, max_limit=50)
         compact_page = [
             {
                 "event_id": ev["event_id"],
@@ -191,6 +228,8 @@ class ReadHandlersMixin:
         }
 
     def _billing_list_chargebacks(self, account_id: str) -> dict[str, Any]:
+        if not self._account_exists(account_id):
+            return {"ok": False, "error": f"Account '{account_id}' not found."}
         rows = self.db.fetch_all(
             "SELECT * FROM chargebacks WHERE account_id = ? ORDER BY chargeback_id ASC",
             (account_id,),
@@ -210,12 +249,8 @@ class ReadHandlersMixin:
         account_id: str | None = None,
         status: str | None = None,
     ) -> dict[str, Any]:
-        if account_id in ("", "None", "null"):
-            account_id = None
-        if status in ("", "None", "null"):
-            status = None
-        if status is not None and status not in ("pending", "approved", "rejected"):
-            return {"ok": False, "error": f"Invalid approval status '{status}'."}
+        if account_id is not None and not self._account_exists(account_id):
+            return {"ok": False, "error": f"Account '{account_id}' not found."}
 
         clauses: list[str] = []
         params: list[Any] = []
@@ -253,12 +288,8 @@ class ReadHandlersMixin:
         limit: int | None = 20,
         offset: int | None = 0,
     ) -> dict[str, Any]:
-        if account_id in ("", "None", "null"):
-            account_id = None
-        if status in ("", "None", "null"):
-            status = None
-        if status is not None and status not in ("open", "pending_approval", "escalated", "resolved"):
-            return {"ok": False, "error": f"Invalid ticket status '{status}'."}
+        if account_id is not None and not self._account_exists(account_id):
+            return {"ok": False, "error": f"Account '{account_id}' not found."}
 
         clauses: list[str] = []
         params: list[Any] = []
@@ -275,7 +306,7 @@ class ReadHandlersMixin:
             tuple(params),
             table="tickets",
         )
-        page, total, has_more, next_offset = _paginate(rows, limit or 20, offset or 0)
+        page, total, has_more, next_offset = _paginate(rows, limit or 20, offset or 0, max_limit=100)
         return {
             "ok": True,
             "tickets": page,
@@ -286,14 +317,15 @@ class ReadHandlersMixin:
         }
 
     def _helpdesk_list_sla_incidents(self, period_month: str, region: str | None = None) -> dict[str, Any]:
-        if region:
+        if region is not None:
+            norm_region = region.strip().lower()
             rows = self.db.fetch_all(
                 """
                 SELECT * FROM sla_incidents
-                WHERE period_month = ? AND (region = ? OR region = 'global')
+                WHERE period_month = ? AND (LOWER(region) = ? OR LOWER(region) = 'global')
                 ORDER BY incident_date ASC, incident_id ASC
                 """,
-                (period_month, region),
+                (period_month, norm_region),
                 table="sla_incidents",
             )
         else:
@@ -344,23 +376,32 @@ class ReadHandlersMixin:
         self,
         query: str,
         channel: str | None = None,
-        limit: int | None = 30,
+        since_date: str | None = None,
+        sort: str | None = "desc",
+        limit: int | None = 50,
         offset: int | None = 0,
     ) -> dict[str, Any]:
         q = query.strip().lower()
-        if channel in ("", "None", "null"):
-            channel = None
+        order_dir = "ASC" if (sort or "desc").strip().lower() == "asc" else "DESC"
+
+        clauses: list[str] = []
+        params: list[Any] = []
         if channel:
-            rows = self.db.fetch_all(
-                "SELECT * FROM slack_messages WHERE channel = ? ORDER BY timestamp ASC, msg_id ASC",
-                (channel,),
-                table="slack_messages",
-            )
-        else:
-            rows = self.db.fetch_all(
-                "SELECT * FROM slack_messages ORDER BY timestamp ASC, msg_id ASC",
-                table="slack_messages",
-            )
+            norm_ch = channel.strip().lower()
+            if not norm_ch.startswith("#"):
+                norm_ch = f"#{norm_ch}"
+            clauses.append("LOWER(channel) = ?")
+            params.append(norm_ch)
+        if since_date:
+            clauses.append("substr(timestamp, 1, 10) >= ?")
+            params.append(since_date.strip())
+
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        rows = self.db.fetch_all(
+            f"SELECT * FROM slack_messages {where_sql} ORDER BY timestamp {order_dir}, msg_id {order_dir}",
+            tuple(params),
+            table="slack_messages",
+        )
         if q:
             tokens = [t for t in q.split() if t]
             filtered = []
@@ -372,14 +413,17 @@ class ReadHandlersMixin:
                 filtered = [
                     r
                     for r in rows
-                    if any(tok in f"{r['channel']} {r['author']} {r['text']}".lower() for tok in tokens)
+                    if any(
+                        tok in f"{r['channel']} {r['author']} {r['author_role']} {r['text']}".lower()
+                        for tok in tokens
+                    )
                 ]
             rows = filtered
         channels_matched: dict[str, int] = {}
         for r in rows:
             ch = str(r.get("channel") or "")
             channels_matched[ch] = channels_matched.get(ch, 0) + 1
-        page, total, has_more, next_offset = _paginate(rows, limit or 30, offset or 0)
+        page, total, has_more, next_offset = _paginate(rows, limit or 50, offset or 0, max_limit=100)
         return {
             "ok": True,
             "messages": page,
@@ -390,8 +434,9 @@ class ReadHandlersMixin:
             "next_offset": next_offset,
         }
 
-
     def _billing_list_addons(self, account_id: str) -> dict[str, Any]:
+        if not self._account_exists(account_id):
+            return {"ok": False, "error": f"Account '{account_id}' not found."}
         rows = self.db.fetch_all(
             "SELECT * FROM subscription_addons WHERE account_id = ? ORDER BY addon_id ASC",
             (account_id,),

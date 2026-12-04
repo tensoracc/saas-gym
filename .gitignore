@@ -14,3 +14,4 @@ eval_outputs/
 .ruff_cache/
 .DS_Store
 Thumbs.db
+data/pro_*.jsonl

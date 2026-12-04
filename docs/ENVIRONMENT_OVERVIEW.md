@@ -1,6 +1,6 @@
 # SaaS-Gym: End-to-End Architecture, Workflow & Verification Guide
 
-`saas-gym` is an enterprise-grade, multi-system **B2B SaaS Billing, Revenue Operations (RevOps), Contract Reconciliation & Support Escalation** reinforcement learning environment. Agents operate inside an isolated, deterministic 18-table in-memory SQLite company workspace using 34 JSON-schema tools and are graded at **0-cent precision** with zero LLM judges, zero external infrastructure dependencies, and zero ground-truth leakage.
+`saas-gym` is an **Enterprise B2B SaaS RevOps, Billing & Support Ops RL Environment**. Agents operate inside an isolated, deterministic 18-table in-memory SQLite company workspace using 34 JSON-schema tools and are graded at **0-cent precision** with zero LLM judges, zero external infrastructure dependencies, and zero ground-truth leakage.
 
 ---
 
@@ -9,10 +9,10 @@
 | Property | Specification |
 | :--- | :--- |
 | **Domain** | B2B SaaS Revenue Operations, AR/Billing Reconciliation, Contract Governance, Tax/VAT Compliance & Risk Escalation |
-| **Episode Database** | Isolated in-memory SQLite (`18` relational tables, `~1,590+` background rows across an `80`-company 6-month ledger history + scenario entities) |
+| **Episode Database** | Isolated in-memory SQLite (`18` relational tables, `60–72` per-episode seeded background B2B SaaS companies sampled from a `400+` grounded company pool with strict `<= current_date` temporal causality across 6 months of ledger history + scenario entities) |
 | **Action Space** | `34` typed OpenAI / MCP tools (`17` read/query tools with cursor pagination, `17` write/communication/termination tools) |
-| **Reset Latency** | `~14–21 ms` average via thread-local cached C-level SQLite snapshot cloning (`clone_base_world`) |
-| **Step Latency** | `~1.6 ms` average per `env.step()` tool execution and audit logging |
+| **Reset Latency** | Low single-digit ms warm reset (typically `~1–2 ms` via cached in-memory SQLite snapshot cloning; hardware-dependent — benchmark locally via `eval/throughput_bench.py`) |
+| **Step Latency** | Low single-digit ms per in-memory SQLite tool call and audit log write (hardware-dependent) |
 | **Horizon Budgets** | `42–80` steps across difficulty tiers (`60–80` on `eval_gold`, `1.9×–5.0×` verified reference trajectory length) |
 | **Verification** | `100%` deterministic integer-cent SQLite diff + immutable audit-log check + reply fact check |
 | **Reward Modes** | `binary` (`1.0` strict pass / `0.0`) or `shaped` (granular `[0.0, 1.0]` partial progress, forced `0.0` on critical violations) |
@@ -26,15 +26,15 @@ Every training or evaluation episode follows a strict, isolated loop from initia
 
 ```text
   +------------------------------------------------------------------------+
-  | 1. env.reset(task_id)  (~19 ms)                                        |
-  |    Clone cached 80-company 6-month SQLite world (18 tables, ~1,594 rows) |
+  | 1. env.reset(task_id)  (in-memory SQLite LRU snapshot clone)           |
+  |    Clone cached seeded 18-table SQLite world (60-72 B2B companies)     |
   |    Inject task records + 15 versioned wiki pages                       |
   |    Capture hidden initial_snapshot  ->  Return prompt & ticket_id(s)   |
   +-----------------------------------+------------------------------------+
                                       |
                                       v
   +------------------------------------------------------------------------+
-  | 2. Agent Loop: env.step(ToolCallAction)  (~1.6 ms / step)              |
+  | 2. Agent Loop: env.step(ToolCallAction)  (in-memory SQLite + audit)    |
   |    +-------------------------------+--------------------------------+  |
   |    | Read / Search (17 tools)      | Write / Comms (17 tools)       |  |
   |    | - Cursor limit/offset paging  | - Real-time policy guardrails  |  |
@@ -61,7 +61,7 @@ Every training or evaluation episode follows a strict, isolated loop from initia
 
 ### Step-by-Step Walkthrough of What Happens Inside an Episode
 1. **Isolated World Reset (`env.reset`):**
-   - Creates a fresh in-memory SQLite database (`WorldDB`), clones the cached 80-company 6-month enterprise snapshot (`clone_base_world`), loads the 15 versioned corporate policy wiki pages (`11` active 2026 policies + `4` deprecated 2025 legacy docs), injects the scenario's accounts/invoices/contracts/tickets/Slack history, and captures an immutable `initial_snapshot`.
+   - Creates a fresh in-memory SQLite database (`WorldDB`), clones the cached per-episode seeded 6-month enterprise snapshot (`clone_or_build_episode_template`), loads the 15 versioned corporate policy wiki pages (`11` active 2026 policies + `4` deprecated 2025 legacy docs), injects the scenario's accounts/invoices/contracts/tickets/Slack history, and captures an immutable `initial_snapshot`.
    - Returns an `Observation` containing **only** agent-visible fields (`prompt`, `ticket_id`, `ticket_ids`, `current_date`, `max_steps`, `available_tools`). Expected states and stakeholder triggers never appear in observations or `list_tasks()`.
 2. **Multi-System Investigation & Paginated Retrieval:**
    - The agent inspects support ticket(s), sibling open tickets on the account (`helpdesk_list_tickets`), CRM records, contract lifecycle (`active`, `expired`, `draft`), billing ledgers, paginated raw metering events (`limit=50`, `offset`), SLA incident logs, chargebacks, existing Finance authorizations (`approvals_list_requests`), Slack channels, and the active policy wiki.
@@ -79,7 +79,7 @@ Every training or evaluation episode follows a strict, isolated loop from initia
 
 ## 3. Enterprise World & 18-Table Data Model
 
-Each episode operates over a realistic relational company database (`~1,590+` rows across 80 background B2B SaaS customers + scenario entities):
+Each episode operates over a realistic relational company database (`60–72` per-episode seeded background B2B SaaS customers drawn from a `400+` company pool with strict `<= current_date` causality + scenario entities):
 
 | System Domain | SQLite Tables | Operational Contents |
 | :--- | :--- | :--- |
@@ -167,8 +167,8 @@ Every failed episode is deterministically tagged for training diagnostics and er
 ## 7. Quality Assurance, Fairness & Anti-Contamination Guarantees
 
 - **Two-Human-SME Unambiguity Standard & Mandatory Line-by-Line Readback:** Every rule required to compute an exact `0`-cent answer is explicitly defined in the active wiki, `#policy-updates`, or active contract `special_clauses`, and every task undergoes manual line-by-line adversarial SME review prior to release.
-- **8-Point Automated QA Gate & `100%` Tool-Only Reference Solvability:** Every task passes schema/leak hygiene, bit-identical determinism, `0.0` No-Op/Random baseline checks, `100%` tool-only reference oracle verification (`strict_pass = True`, `0`-cent exact, `0` violations), step-budget calibration, cross-pack anti-contamination, pairwise Jaccard diversity checks, and Gate 8 verifier mutation auditing.
-- **Native `$0` Verifier Mutation Tightness Audit (`envaudit_saas.py`):** Every task's passing oracle state is systematically mutated (`+1¢` ledger errors, dropped/duplicated rows, spurious add-ons, corrupted untouched columns, bypassed stakeholder rules, blank/vague replies, injected forbidden claims, unauthorized credit notes, collateral damage, and audit violations) and re-verified. Certified packs require **`100% TIGHT` (`0 SLACK`, `0 DEGENERATE-ACCEPT`)** and **`0.000` shaped reward** on all hard-guardrail and no-op mutants (`15/15 TIGHT` across `438` mutants on `eval_gold`; `10/10 TIGHT` across `290` mutants on Pro Trial).
+- **10-Point Automated QA Gate & `100%` Tool-Only Reference Solvability:** Every task passes schema/leak hygiene, bit-identical determinism, `0.0` No-Op/Random baseline checks, `100%` tool-only reference oracle verification (`strict_pass = True`, `0`-cent exact, `0` violations), step-budget calibration, cross-pack anti-contamination, pairwise Jaccard diversity checks, Gate 8 verifier mutation auditing, Gate 9 static SME hygiene lint, and Gate 10 buyer-grade realism & anti-spoiler lint (`--strict-hygiene`).
+- **Native `$0` Verifier Mutation Tightness Audit (`envaudit_saas.py`):** Every task's passing oracle state is systematically mutated (`+1¢` ledger errors, dropped/duplicated rows, spurious add-ons, corrupted untouched columns, bypassed stakeholder rules, blank/vague replies, injected forbidden claims, unauthorized credit notes, collateral damage, and audit violations) and re-verified. Certified packs require **`100% TIGHT` (`0 SLACK`, `0 DEGENERATE-ACCEPT`)** and **`0.000` shaped reward** on all hard-guardrail and no-op mutants (`15/15 TIGHT` across `529` mutants on `eval_gold`; `10/10 TIGHT` across `317` mutants on Pro Trial; `120/120 TIGHT` across `3,792` mutants on Pro Suite).
 - **Adversarial & Regression Coverage:** Automated tests verify off-by-1-cent sensitivity, all 8 critical violation guardrails, pagination truncation resistance, insufficient/rejected authorization rejection, unlocked self-correction, bit-identical reset determinism, and parallel multi-thread isolation.
 - **Verified Structural Diversity:** Audited with automated pairwise Jaccard fingerprinting and cross-split seed/ID/entity-name collision checks — see [TASK_DIVERSITY_MATRIX.md](TASK_DIVERSITY_MATRIX.md).
 

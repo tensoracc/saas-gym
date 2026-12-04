@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import argparse
 import atexit
+import json
+import os
 import threading
 import time
 import uuid
 from typing import Any, Dict, Literal, Optional
 
 import uvicorn
-from fastapi import FastAPI, Header, Response
+from fastapi import FastAPI, Header, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from openenv.core.client_types import StepResult as OpenEnvStepResult
 from openenv.core.env_client import EnvClient
 from openenv.core.env_server import (
@@ -27,6 +30,29 @@ from saas_gym.adapters.mcp_server import MCPProtocolHandler
 from saas_gym.env import SaaSGymEnv
 from saas_gym.models import ToolCallAction
 from saas_gym.tools import get_mcp_tool_schemas, get_openai_tool_schemas, get_tool_names
+
+
+def _env_defaults() -> dict[str, Any]:
+    """Read server defaults from SAAS_GYM_* environment variables."""
+    split = os.getenv("SAAS_GYM_SPLIT", "eval_gold")
+    reward_mode = os.getenv("SAAS_GYM_REWARD_MODE", "binary")
+    if reward_mode not in ("binary", "shaped"):
+        reward_mode = "binary"
+    tasks_path = os.getenv("SAAS_GYM_TASKS_PATH") or None
+    raw_max = os.getenv("SAAS_GYM_MAX_CONCURRENT_ENVS", "32")
+    try:
+        max_concurrent = max(1, int(raw_max))
+    except ValueError:
+        max_concurrent = 32
+    opaque_raw = os.getenv("SAAS_GYM_OPAQUE_IDS", "1").strip().lower()
+    opaque_ids = opaque_raw not in ("0", "false", "no", "off")
+    return {
+        "split": split,
+        "reward_mode": reward_mode,
+        "tasks_path": tasks_path,
+        "max_concurrent_envs": max_concurrent,
+        "opaque_ids": opaque_ids,
+    }
 
 
 class SaaSGymAction(Action):
@@ -56,11 +82,11 @@ class SaaSGymObservation(Observation):
 
 
 class SaaSGymState(State):
-    """OpenEnv State tracking the current episode."""
+    """OpenEnv State tracking the current episode (ground-truth scrubbed under opaque_ids=True)."""
 
     task_id: str = ""
     archetype: str = ""
-    difficulty: str = "hard"
+    difficulty: str = ""
     split: str = "eval_gold"
     seed: int = 0
     max_steps: int = 40
@@ -76,15 +102,25 @@ class SaaSGymOpenEnv(Environment[SaaSGymAction, SaaSGymObservation, SaaSGymState
 
     def __init__(
         self,
-        split: str = "eval_gold",
-        reward_mode: Literal["binary", "shaped"] = "binary",
+        split: Optional[str] = None,
+        reward_mode: Optional[Literal["binary", "shaped"]] = None,
         tasks_path: Optional[str] = None,
+        opaque_ids: Optional[bool] = None,
     ) -> None:
         super().__init__()
-        self._default_split = split
-        self._default_reward_mode: Literal["binary", "shaped"] = reward_mode
-        self._tasks_path = tasks_path
-        self._env = SaaSGymEnv(split=split, reward_mode=reward_mode, tasks_path=tasks_path)
+        defaults = _env_defaults()
+        self._default_split: str = split if split is not None else defaults["split"]
+        self._default_reward_mode: Literal["binary", "shaped"] = (
+            reward_mode if reward_mode is not None else defaults["reward_mode"]
+        )
+        self._tasks_path: Optional[str] = tasks_path if tasks_path is not None else defaults["tasks_path"]
+        self._opaque_ids: bool = opaque_ids if opaque_ids is not None else defaults["opaque_ids"]
+        self._env = SaaSGymEnv(
+            split=self._default_split,
+            reward_mode=self._default_reward_mode,
+            tasks_path=self._tasks_path,
+            opaque_ids=self._opaque_ids,
+        )
 
     def reset(
         self,
@@ -103,6 +139,7 @@ class SaaSGymOpenEnv(Environment[SaaSGymAction, SaaSGymObservation, SaaSGymState
                 split=split,
                 reward_mode=reward_mode,
                 tasks_path=self._tasks_path,
+                opaque_ids=self._opaque_ids,
             )
 
         res = self._env.reset(
@@ -129,12 +166,13 @@ class SaaSGymOpenEnv(Environment[SaaSGymAction, SaaSGymObservation, SaaSGymState
         if self._env.current_task is None:
             return SaaSGymState(episode_id=None, step_count=0)
         st = self._env.state()
+        scrub = self._env.opaque_ids or self._env.opaque_task_id
         return SaaSGymState(
             episode_id=st.episode_id,
             step_count=st.step_count,
-            task_id=st.task_id,
-            archetype=st.archetype,
-            difficulty=st.difficulty,
+            task_id=f"task_{st.seed}" if scrub else st.task_id,
+            archetype="" if scrub else st.archetype,
+            difficulty="" if scrub else st.difficulty,
             split=st.split,
             seed=st.seed,
             max_steps=st.max_steps,
@@ -147,7 +185,7 @@ class SaaSGymOpenEnv(Environment[SaaSGymAction, SaaSGymObservation, SaaSGymState
         return EnvironmentMetadata(
             name="saas-gym",
             description=(
-                "Multi-system B2B SaaS Billing, RevOps & Support Escalation RLVR environment "
+                "Enterprise B2B SaaS RevOps, Billing & Support Ops RL Environment "
                 "with deterministic integer-cent SQLite verification."
             ),
             version="1.0.0",
@@ -178,19 +216,56 @@ class SaaSGymOpenEnv(Environment[SaaSGymAction, SaaSGymObservation, SaaSGymState
         )
 
 
-def create_app(max_concurrent_envs: int = 32) -> FastAPI:
-    """Create an official OpenEnv FastAPI + WebSocket app with extra /tasks, /tools, and /mcp routes."""
+def create_app(
+    max_concurrent_envs: Optional[int] = None,
+    *,
+    split: Optional[str] = None,
+    reward_mode: Optional[Literal["binary", "shaped"]] = None,
+    tasks_path: Optional[str] = None,
+    opaque_ids: Optional[bool] = None,
+) -> FastAPI:
+    """Create an official OpenEnv FastAPI + WebSocket app with /tasks, /tools, and native /mcp routes."""
+    defaults = _env_defaults()
+    eff_max = max(1, max_concurrent_envs if max_concurrent_envs is not None else defaults["max_concurrent_envs"])
+    eff_split = split if split is not None else defaults["split"]
+    eff_reward: Literal["binary", "shaped"] = reward_mode if reward_mode is not None else defaults["reward_mode"]
+    eff_tasks_path = tasks_path if tasks_path is not None else defaults["tasks_path"]
+    eff_opaque = opaque_ids if opaque_ids is not None else defaults["opaque_ids"]
+
+    class _ConfiguredSaaSGymOpenEnv(SaaSGymOpenEnv):
+        SUPPORTS_CONCURRENT_SESSIONS: bool = True
+
+        def __init__(self) -> None:
+            super().__init__(
+                split=eff_split,
+                reward_mode=eff_reward,
+                tasks_path=eff_tasks_path,
+                opaque_ids=eff_opaque,
+            )
+
     app = openenv_create_app(
-        SaaSGymOpenEnv,
+        _ConfiguredSaaSGymOpenEnv,
         SaaSGymAction,
         SaaSGymObservation,
         env_name="saas-gym",
-        max_concurrent_envs=max_concurrent_envs,
+        max_concurrent_envs=eff_max,
     )
 
+    # Replace openenv-core's default stateless POST /mcp route with our stateful MCPProtocolHandler
+    app.router.routes = [
+        r
+        for r in app.router.routes
+        if not (getattr(r, "path", None) == "/mcp" and "POST" in (getattr(r, "methods", None) or set()))
+    ]
+
     @app.get("/tasks")
-    def list_tasks(split: str = "eval_gold") -> dict[str, Any]:
-        env = SaaSGymEnv(split=split)
+    def list_tasks(split: str = eff_split) -> dict[str, Any]:
+        try:
+            env = SaaSGymEnv(split=split, tasks_path=eff_tasks_path, opaque_ids=eff_opaque)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
         try:
             tasks = env.list_tasks()
         finally:
@@ -204,11 +279,11 @@ def create_app(max_concurrent_envs: int = 32) -> FastAPI:
             "mcp_tools": get_mcp_tool_schemas(),
         }
 
-    mcp_lock = threading.Lock()
+    mcp_table_lock = threading.Lock()
     mcp_sessions: dict[str, dict[str, Any]] = {}
     mcp_session_ttl_s = 1800.0
 
-    def _evict_mcp_sessions_locked(now: float) -> None:
+    def _evict_expired_locked(now: float) -> None:
         expired = [
             sid for sid, entry in mcp_sessions.items()
             if (now - entry["last_used"]) > mcp_session_ttl_s
@@ -216,63 +291,122 @@ def create_app(max_concurrent_envs: int = 32) -> FastAPI:
         for sid in expired:
             entry = mcp_sessions.pop(sid, None)
             if entry is not None:
-                entry["env"].close()
-        while len(mcp_sessions) >= max_concurrent_envs:
-            oldest_sid = min(mcp_sessions, key=lambda sid: mcp_sessions[sid]["last_used"])
-            entry = mcp_sessions.pop(oldest_sid)
-            entry["env"].close()
+                with entry["lock"]:
+                    entry["env"].close()
 
-    @app.post("/mcp/rpc")
-    def mcp_rpc(
-        payload: dict[str, Any],
-        response: Response,
-        mcp_session_id: str | None = Header(default=None, alias="Mcp-Session-Id"),
-        x_task_id: str | None = Header(default=None, alias="X-Task-Id"),
-        x_split: str = Header(default="eval_gold", alias="X-Split"),
-    ) -> dict[str, Any]:
+    def _process_mcp_bytes(
+        raw_body: bytes,
+        *,
+        mcp_session_id: str | None = None,
+        x_task_id: str | None = None,
+        x_split: str = eff_split,
+    ) -> Response:
+        try:
+            payload = json.loads(raw_body)
+        except json.JSONDecodeError as exc:
+            return JSONResponse(
+                content=MCPProtocolHandler._error(None, -32700, f"Parse error: {exc}"),
+                status_code=200,
+            )
+
         now = time.monotonic()
-        with mcp_lock:
+        with mcp_table_lock:
             entry = mcp_sessions.get(mcp_session_id) if mcp_session_id else None
             if entry is None:
-                _evict_mcp_sessions_locked(now)
+                _evict_expired_locked(now)
+                if len(mcp_sessions) >= eff_max:
+                    raise HTTPException(
+                        status_code=429,
+                        detail=f"Maximum concurrent MCP sessions ({eff_max}) reached.",
+                    )
                 sid = mcp_session_id or uuid.uuid4().hex
-                env = SaaSGymEnv(split=x_split)
-                env.reset(task_id=x_task_id)
+                try:
+                    env = SaaSGymEnv(
+                        split=x_split,
+                        reward_mode=eff_reward,
+                        tasks_path=eff_tasks_path,
+                        opaque_ids=eff_opaque,
+                    )
+                except ValueError as exc:
+                    raise HTTPException(status_code=400, detail=str(exc)) from exc
+                except FileNotFoundError as exc:
+                    raise HTTPException(status_code=404, detail=str(exc)) from exc
+                try:
+                    env.reset(task_id=x_task_id)
+                except KeyError as exc:
+                    env.close()
+                    raise HTTPException(status_code=404, detail=str(exc)) from exc
                 handler = MCPProtocolHandler(env=env, auto_reset=False)
-                entry = {"env": env, "handler": handler, "last_used": now}
+                entry = {"env": env, "handler": handler, "lock": threading.Lock(), "last_used": now}
                 mcp_sessions[sid] = entry
             else:
                 sid = mcp_session_id  # type: ignore[assignment]
                 entry["last_used"] = now
-            resp = entry["handler"].handle_message(payload)
-        response.headers["Mcp-Session-Id"] = sid
-        return resp or {"jsonrpc": "2.0", "id": payload.get("id"), "result": {}}
 
-    @app.delete("/mcp/rpc")
-    def mcp_rpc_close(
+        with entry["lock"]:
+            resp = entry["handler"].handle_message(payload)
+
+        if resp is None:
+            return Response(status_code=202, headers={"Mcp-Session-Id": sid})
+        return JSONResponse(content=resp, status_code=200, headers={"Mcp-Session-Id": sid})
+
+    async def _handle_mcp_post(
+        request: Request,
+        mcp_session_id: str | None = Header(default=None, alias="Mcp-Session-Id"),
+        x_task_id: str | None = Header(default=None, alias="X-Task-Id"),
+        x_split: str = Header(default=eff_split, alias="X-Split"),
+    ) -> Response:
+        return _process_mcp_bytes(
+            await request.body(),
+            mcp_session_id=mcp_session_id,
+            x_task_id=x_task_id,
+            x_split=x_split,
+        )
+
+    app.state.process_mcp_bytes = _process_mcp_bytes
+
+    def _handle_mcp_delete(
         mcp_session_id: str | None = Header(default=None, alias="Mcp-Session-Id"),
     ) -> dict[str, Any]:
         closed = False
+        entry: dict[str, Any] | None = None
         if mcp_session_id:
-            with mcp_lock:
+            with mcp_table_lock:
                 entry = mcp_sessions.pop(mcp_session_id, None)
-                if entry is not None:
-                    entry["env"].close()
-                    closed = True
+        if entry is not None:
+            with entry["lock"]:
+                entry["env"].close()
+            closed = True
         return {"closed": closed, "session_id": mcp_session_id}
 
+    app.add_api_route("/mcp", _handle_mcp_post, methods=["POST"])
+    app.add_api_route("/mcp/rpc", _handle_mcp_post, methods=["POST"])
+    app.add_api_route("/mcp", _handle_mcp_delete, methods=["DELETE"])
+    app.add_api_route("/mcp/rpc", _handle_mcp_delete, methods=["DELETE"])
+
     def _close_mcp_sessions() -> None:
-        with mcp_lock:
-            for entry in mcp_sessions.values():
-                entry["env"].close()
+        with mcp_table_lock:
+            entries = list(mcp_sessions.values())
             mcp_sessions.clear()
+        for entry in entries:
+            with entry["lock"]:
+                entry["env"].close()
 
     atexit.register(_close_mcp_sessions)
-
     return app
 
 
-app = create_app()
+_DEFAULT_APP: FastAPI | None = None
+
+
+def __getattr__(name: str) -> Any:
+    """Lazily instantiate default ASGI app only when explicitly accessed (e.g. by uvicorn)."""
+    global _DEFAULT_APP
+    if name == "app":
+        if _DEFAULT_APP is None:
+            _DEFAULT_APP = create_app()
+        return _DEFAULT_APP
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 class SaaSGymOpenEnvClient(EnvClient[SaaSGymAction, SaaSGymObservation, SaaSGymState]):
@@ -295,11 +429,24 @@ class SaaSGymOpenEnvClient(EnvClient[SaaSGymAction, SaaSGymObservation, SaaSGymS
 
 
 def main() -> None:
+    defaults = _env_defaults()
     parser = argparse.ArgumentParser(description="Run official OpenEnv server for SaaS-Gym.")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--split", default=defaults["split"])
+    parser.add_argument("--reward-mode", default=defaults["reward_mode"], choices=["binary", "shaped"])
+    parser.add_argument("--tasks-path", default=defaults["tasks_path"])
+    parser.add_argument("--max-concurrent-envs", type=int, default=defaults["max_concurrent_envs"])
+    parser.add_argument("--readable-ids", action="store_true", help="Disable opaque ID aliasing for local debugging.")
     args = parser.parse_args()
-    uvicorn.run("saas_gym.adapters.openenv_server:app", host=args.host, port=args.port)
+    app_instance = create_app(
+        max_concurrent_envs=args.max_concurrent_envs,
+        split=args.split,
+        reward_mode=args.reward_mode,
+        tasks_path=args.tasks_path,
+        opaque_ids=not args.readable_ids,
+    )
+    uvicorn.run(app_instance, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":

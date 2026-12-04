@@ -1,0 +1,20 @@
+# Exclude private studio authoring files, commercial task packs, secrets, and build/eval artifacts
+studio/
+data/pro_*.jsonl
+.env
+.env.*
+.agents/
+eval_outputs/
+dist/
+build/
+.git/
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db

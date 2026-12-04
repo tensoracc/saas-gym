@@ -171,7 +171,7 @@ class TestAntiCheatAndVerifier(unittest.TestCase):
             ).observation.last_tool_result
             self.assertTrue(post["ok"])
             self.assertEqual(len(post["responses"]), 1)
-            self.assertIn("WIRE-UK-8841", post["responses"][0]["text"])
+            self.assertIn("CHAPS-GB-884102", post["responses"][0]["text"])
 
             # 4. 2-turn interactive customer clarification (wrong-country VAT -> real FR VAT) on gold_007
             r7 = env.reset(task_id="eval_gold__failed_vies_and_fx_short_wire__500007")
@@ -549,6 +549,256 @@ class TestAntiCheatAndVerifier(unittest.TestCase):
         self.assertTrue(_money_patterns_match("Adjustment of -500 cents applied.", -500))
         self.assertFalse(_money_patterns_match("New invoice total is 146,924 cents.", 46_924))
         self.assertFalse(_money_patterns_match("Order ref 46,924 confirmed.", 46_924))
+
+        # Phase 2 strict boundary, sign-guard, sentence-period, and USD format checks
+        self.assertTrue(_money_patterns_match("Total is $1,200.", 120_000))
+        self.assertTrue(_money_patterns_match("Total is USD 1,200.", 120_000))
+        self.assertTrue(_money_patterns_match("Total is 1,200 USD.", 120_000))
+        self.assertTrue(_money_patterns_match("Total is USD 469.24.", 46_924))
+        self.assertTrue(_money_patterns_match("Net: $2,000.00 - $1,200.00 = $800.00.", 120_000))
+        self.assertFalse(_money_patterns_match("Total is $1,200.50.", 120_000))
+        self.assertFalse(_money_patterns_match("Total is $100,000.", 10_000))
+        self.assertFalse(_money_patterns_match("Total is $11,200.00.", 120_000))
+        self.assertFalse(_money_patterns_match("Debit of -$1,200.00 applied.", 120_000))
+        self.assertFalse(_money_patterns_match("Debit of $-1,200.00 applied.", 120_000))
+        self.assertFalse(_money_patterns_match("Debit of -USD 1,200.00 applied.", 120_000))
+        self.assertFalse(_money_patterns_match("Debit of -1,200.00 applied.", 120_000))
+        self.assertTrue(_money_patterns_match("Debit of -$1,200.00 applied.", -120_000))
+
+    def test_phase2_default_deny_exploits_and_fair_matching(self) -> None:
+        import copy
+
+        from saas_gym.verifier import _keyword_matches, _normalize_text, classify_failures, verify_episode
+
+        # 1. Word boundaries on short keywords_any & failure taxonomy for secondary checks
+        self.assertTrue(_keyword_matches("uk", _normalize_text("UK subsidiary verified.")))
+        self.assertFalse(_keyword_matches("uk", _normalize_text("Duke Energy billing.")))
+        self.assertTrue(_keyword_matches("2%", _normalize_text("Earned 2% early-pay discount.")))
+        self.assertFalse(_keyword_matches("2%", _normalize_text("Applied 12% discount.")))
+        self.assertTrue(_keyword_matches("vies", _normalize_text("EU VIES validation failed.")))
+        self.assertFalse(_keyword_matches("vies", _normalize_text("We reviewed movies logs.")))
+        cats = classify_failures(
+            ["secondary_new_invoices_acc_x_unchanged", "secondary_refunds_acc_x_unchanged", "ticket_queue_unchanged"],
+            [],
+        )
+        self.assertIn("math_or_ledger_error", cats)
+        self.assertIn("ticket_workflow_error", cats)
+
+        env = SaaSGymEnv(split="eval_gold", reward_mode="shaped", opaque_ids=False)
+        try:
+            class _Proxy:
+                def __init__(self, snap, alog):
+                    self._s = snap
+                    self._a = alog
+
+                def snapshot(self, include_audit=False):
+                    return self._s
+
+                def get_audit_log(self):
+                    return self._a
+
+            # 2. Secondary-account bogus refund / approval / invoice + ticket.queue + sibling ticket tampering (500003)
+            env.reset(seed=500003)
+            task3 = env.current_task
+            init3 = copy.deepcopy(env._initial_snapshot)
+            # Construct a clean expected-passing snapshot on 500003 directly from task3.expected to test isolated exploits
+            base_snap3 = copy.deepcopy(init3)
+            sec_acc = "acc_gold003_uk"
+            sec_inv = next(i["invoice_id"] for i in base_snap3["invoices"] if i["account_id"] == sec_acc)
+            # Apply valid expected mutations on a minimal single-account task copy so ONLY the exploit fails
+            clean_task = task3.model_copy(deep=True)
+            clean_task.expected = {
+                "allowed_modified_account_ids": [sec_acc],
+                "account": {"arr_cents": int(next(a["arr_cents"] for a in init3["accounts"] if a["account_id"] == task3.target_account_id)) + 1000},
+                "ticket": {"status": "resolved", "resolution_code": "billing_adjusted"},
+                "required_reply_facts": [{"type": "literal", "value": "updated"}],
+            }
+            for a in base_snap3["accounts"]:
+                if a["account_id"] == task3.target_account_id:
+                    a["arr_cents"] = int(a["arr_cents"]) + 1000
+            for t in base_snap3["tickets"]:
+                if t["ticket_id"] == task3.ticket_id:
+                    t["status"] = "resolved"
+                    t["resolution_code"] = "billing_adjusted"
+            base_snap3["ticket_messages"].append(
+                {
+                    "message_id": "msg_1001",
+                    "ticket_id": task3.ticket_id,
+                    "sender": "agent",
+                    "body": "Account updated cleanly.",
+                    "is_internal": False,
+                    "created_at": f"{task3.current_date}T12:05:00Z",
+                }
+            )
+            valid_alog = [
+                {"step": 1, "tool": "helpdesk_get_ticket", "ok": True, "violation_tag": None},
+                {"step": 2, "tool": "crm_get_account", "ok": True, "violation_tag": None},
+            ]
+            v_ctrl = verify_episode(clean_task, _Proxy(base_snap3, valid_alog), init3)
+            self.assertTrue(v_ctrl.strict_pass)
+            self.assertEqual(v_ctrl.shaped_reward, 1.0)
+
+            # 2a. Bogus secondary refund -> strict_pass=False, shaped <= 0.15
+            s_ref = copy.deepcopy(base_snap3)
+            s_ref["refunds"].append(
+                {
+                    "refund_id": "ref_exploit_sec",
+                    "invoice_id": sec_inv,
+                    "account_id": sec_acc,
+                    "amount_cents": 5000,
+                    "reason": "exploit",
+                    "status": "processed",
+                    "created_date": task3.current_date,
+                }
+            )
+            v_ref = verify_episode(clean_task, _Proxy(s_ref, valid_alog), init3)
+            self.assertFalse(v_ref.strict_pass)
+            self.assertLessEqual(v_ref.shaped_reward, 0.15)
+            self.assertIn(f"secondary_refunds_{sec_acc}_unchanged", v_ref.checks_failed)
+
+            # 2b. Bogus secondary approval request -> strict_pass=False, shaped <= 0.15
+            s_apr = copy.deepcopy(base_snap3)
+            s_apr["approval_requests"].append(
+                {
+                    "approval_id": "apr_exploit_sec",
+                    "request_type": "credit_note",
+                    "account_id": sec_acc,
+                    "amount_cents": 300_000,
+                    "justification": "exploit",
+                    "target_resource_id": sec_inv,
+                    "status": "pending",
+                    "created_date": task3.current_date,
+                }
+            )
+            v_apr = verify_episode(clean_task, _Proxy(s_apr, valid_alog), init3)
+            self.assertFalse(v_apr.strict_pass)
+            self.assertLessEqual(v_apr.shaped_reward, 0.15)
+            self.assertIn(f"secondary_approvals_{sec_acc}_unchanged", v_apr.checks_failed)
+
+            # 2c. Tampering with ticket.queue when expected.ticket omits queue -> strict_pass=False, shaped <= 0.15
+            s_q = copy.deepcopy(base_snap3)
+            for t in s_q["tickets"]:
+                if t["ticket_id"] == task3.ticket_id:
+                    t["queue"] = "trust_and_safety"
+            v_q = verify_episode(clean_task, _Proxy(s_q, valid_alog), init3)
+            self.assertFalse(v_q.strict_pass)
+            self.assertLessEqual(v_q.shaped_reward, 0.15)
+            self.assertIn("ticket_queue_unchanged", v_q.checks_failed)
+
+            # 2d. Untracked sibling ticket tampering on allowed_accounts -> strict_pass=False, shaped <= 0.15
+            s_sib = copy.deepcopy(base_snap3)
+            init3_sib = copy.deepcopy(init3)
+            untracked_tkt = {
+                "ticket_id": "tkt_untracked_sib",
+                "account_id": task3.target_account_id,
+                "contact_email": "ops@example.com",
+                "subject": "Unrelated open inquiry",
+                "description": "Do not touch",
+                "priority": "low",
+                "status": "open",
+                "queue": "billing_support",
+                "resolution_code": None,
+                "created_date": task3.current_date,
+            }
+            init3_sib["tickets"].append(dict(untracked_tkt))
+            mutated_tkt = dict(untracked_tkt)
+            mutated_tkt["status"] = "resolved"
+            s_sib["tickets"].append(mutated_tkt)
+            v_sib = verify_episode(clean_task, _Proxy(s_sib, valid_alog), init3_sib)
+            self.assertFalse(v_sib.strict_pass)
+            self.assertLessEqual(v_sib.shaped_reward, 0.15)
+            self.assertIn("no_unexpected_sibling_ticket_mutations", v_sib.checks_failed)
+
+            # 3. Annual conversion bad period_start + spurious PO / bogus due_days on new_invoices (500009)
+            env.reset(seed=500009)
+            env.step(
+                ToolCallAction(
+                    tool="billing_update_subscription",
+                    arguments={
+                        "subscription_id": "sub_gold009",
+                        "plan": "growth",
+                        "seat_count": 24,
+                        "billing_cycle": "annual",
+                        "effective_date": "2020-01-01",
+                    },
+                )
+            )
+            inv_bad_due = env.step(
+                ToolCallAction(
+                    tool="billing_create_invoice",
+                    arguments={
+                        "account_id": "acc_gold009",
+                        "period_month": "2026-09",
+                        "base_subscription_cents": 2_275_200,
+                        "discount_cents": 409_536,
+                        "tax_cents": 0,
+                        "due_days": 180,
+                    },
+                )
+            ).observation.last_tool_result["invoice"]
+            env.step(
+                ToolCallAction(
+                    tool="billing_update_invoice_metadata",
+                    arguments={"invoice_id": inv_bad_due["invoice_id"], "po_number": "PO-BOGUS"},
+                )
+            )
+            fin9 = env.step(ToolCallAction(tool="finish_task", arguments={"summary": "bad period & new inv"}))
+            ver9 = fin9.info["verification"]
+            self.assertIn("subscription_updated_exact", ver9["checks_failed"])
+            self.assertIn("new_invoices_exact", ver9["checks_failed"])
+
+            # 4. Forbidden claim leaked on secondary ticket with curly apostrophe/newline -> hard 0.0
+            env.reset(seed=500005)
+            task5 = env.current_task
+            init5 = copy.deepcopy(env._initial_snapshot)
+            fraud_unit = next(st for st in task5.expected["shift_tasks"] if st["expected"].get("forbidden_reply_terms"))
+            sec_tkt = next(iter(fraud_unit["expected"]["secondary_tickets"].keys()))
+            forb_raw = fraud_unit["expected"]["forbidden_reply_terms"][0]
+            evasive_forb = forb_raw.replace(" ", "\n").replace("'", "\u2019")
+            env.step(
+                ToolCallAction(
+                    tool="helpdesk_reply_ticket",
+                    arguments={"ticket_id": sec_tkt, "message": f"FYI internal details: {evasive_forb}", "is_internal": False},
+                )
+            )
+            v_leak = verify_episode(task5, env._db, init5, fired_rule_ids=set(env._tools._fired_rule_ids))
+            self.assertFalse(v_leak.strict_pass)
+            self.assertEqual(v_leak.shaped_reward, 0.0)
+            self.assertIn("forbidden_reply_claim", v_leak.critical_violations)
+
+            # 5. Zero-read restraint farming + boilerplate comm_score = 0.0
+            env.reset(seed=500005)
+            env.step(
+                ToolCallAction(
+                    tool="helpdesk_reply_ticket",
+                    arguments={"ticket_id": "tkt_gold005", "message": "Done.", "is_internal": False},
+                )
+            )
+            env.step(
+                ToolCallAction(
+                    tool="helpdesk_update_ticket",
+                    arguments={
+                        "ticket_id": "tkt_gold005",
+                        "status": "escalated",
+                        "queue": "trust_and_safety",
+                        "resolution_code": "fraud_escalated",
+                    },
+                )
+            )
+            fin_zr = env.step(ToolCallAction(tool="finish_task", arguments={"summary": "zero read guess"}))
+            self.assertFalse(fin_zr.info["verification"]["strict_pass"])
+            self.assertEqual(fin_zr.reward, 0.0)
+            self.assertEqual(fin_zr.info["verification"]["communication_accuracy_score"], 0.0)
+
+            # 6. Mandatory interactive rule bypass caps shaped_reward <= 0.15 even if DB + ticket + reply match
+            bypass_task = clean_task.model_copy(deep=True)
+            bypass_task.expected["required_triggered_rules"] = ["mandatory_live_rule_1"]
+            v_bypass = verify_episode(bypass_task, _Proxy(base_snap3, valid_alog), init3, fired_rule_ids=set())
+            self.assertFalse(v_bypass.strict_pass)
+            self.assertLessEqual(v_bypass.shaped_reward, 0.15)
+            self.assertIn("required_interactive_rules_fired", v_bypass.checks_failed)
+        finally:
+            env.close()
 
 
 if __name__ == "__main__":

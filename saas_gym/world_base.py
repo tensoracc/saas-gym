@@ -1,19 +1,22 @@
-"""Event-driven 6-month B2B SaaS company simulator for a realistic living background WorldDB.
+"""Event-driven 6-month B2B SaaS company simulator for a realistic, seeded living WorldDB.
 
-Simulates cohort acquisition, monthly/annual billing cycles, seat expansions & contractions,
-weekly API traffic with real overages, involuntary dunning & bank wire recoveries, historical
-credit notes, refunds, won/lost chargebacks, VP Finance approvals, humanized closed support
-threads, and multi-author Slack conversations—all 100% clean-room original synthetic data.
+Simulates per-episode seeded cohorts (60-72 accounts drawn from a 400+ B2B company pool with
+dynamic stem exclusion), strict `<= current_date` temporal causality, varied corporate domains,
+multi-turn parameterized Slack threads, organic open/pending noise floor, and thread-safe
+bounded LRU SQLite template caching.
 """
 
 from __future__ import annotations
 
 import atexit
+import calendar
+import hashlib
 import json
 import random
+import re
 import sqlite3
 import threading
-import weakref
+from collections import OrderedDict
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -48,7 +51,16 @@ COUNTRY_DOMAIN_TLD: dict[str, str] = {
     "CA": "ca",
 }
 
-# 50 grounded, ordinary B2B background companies
+_WIRE_TRACE_PREFIX: dict[str, str] = {
+    "US": "SWIFT-US",
+    "GB": "CHAPS-GB",
+    "DE": "SEPA-DE",
+    "FR": "SEPA-FR",
+    "NL": "SEPA-NL",
+    "CA": "EFT-CA",
+}
+
+# 50 grounded, ordinary B2B background companies (preserved for Gate 9 stem checks)
 BASE_COMPANIES: tuple[str, ...] = (
     "Bauer Precision", "Keller & Finch", "Sato Industrial", "Galloway Freight", "Lindholm Coldchain",
     "Dockline Software", "Shipright Logistics", "Fieldops Systems", "Claimstack Health", "Worktray Solutions",
@@ -62,7 +74,19 @@ BASE_COMPANIES: tuple[str, ...] = (
     "MetroMed Labs", "Broadleaf Print", "Southshore Cold Storage", "Rivercity Components", "Woodland Paper & Box",
 )
 
-# Grounded everyday internal company staff roster
+# Compact combinatorial B2B pool (28 grounded geographic/surname stems x 12 sectors = 336 unique names)
+_GEN_COMPANY_STEMS: tuple[str, ...] = (
+    "Caldwell", "Merritt", "Thornton", "Ashford", "Bramwell", "Cromwell", "Dresden",
+    "Elmsford", "Fairhaven", "Glendale", "Halstead", "Invermere", "Kenswick", "Langford",
+    "Marlowe", "Newbridge", "Oakhurst", "Prescott", "Quincy", "Rosedale", "Stratford",
+    "Telford", "Upland", "Verona", "Whitmore", "Yorkshire", "Bellingham", "Chelmsford",
+)
+_GEN_COMPANY_SECTORS: tuple[str, ...] = (
+    "Freight", "Precision", "Packaging", "Coldchain", "Logistics", "Systems",
+    "Diagnostics", "Materials", "Tooling", "Controls", "Instruments", "Components",
+)
+
+# Unified canonical internal staff roster
 INTERNAL_STAFF: dict[str, list[tuple[str, str]]] = {
     "ae": [
         ("Tom Bennett", "Account Executive"),
@@ -74,9 +98,12 @@ INTERNAL_STAFF: dict[str, list[tuple[str, str]]] = {
         ("Kevin Patel", "RevOps Specialist"),
         ("Rachel Cho", "Billing Operations Lead"),
         ("Chris Alvarez", "Senior Billing Analyst"),
+        ("Diana Ross-Keller", "Legal Counsel"),
+        ("Nadia Benali", "Trust & Safety Lead"),
     ],
     "finance": [
         ("David Miller", "CFO"),
+        ("Claire Vance-Reed", "VP of Finance"),
         ("Sarah Jenkins", "VP of Sales"),
         ("Brian Gallagher", "Treasury Operations"),
         ("Natalie Weber", "Tax Compliance Lead"),
@@ -101,48 +128,44 @@ _CUST_ROLES = (
 )
 _BG_COUNTRIES = ("US", "US", "US", "GB", "DE", "FR", "NL", "CA")
 
-class _ThreadTemplatePool:
-    """Thread-local SQLite template cache that cleanly closes connections on thread exit or shutdown."""
 
-    def __init__(self) -> None:
-        self.conns: dict[str, sqlite3.Connection] = {}
-        self.episode_conns: dict[str, sqlite3.Connection] = {}
+class _TemplatePool:
+    """Process-wide thread-safe bounded LRU cache for in-memory SQLite template connections."""
+
+    def __init__(self, max_base_worlds: int = 16, max_episodes: int = 128) -> None:
+        self.lock = threading.RLock()
+        self.max_base_worlds = max_base_worlds
+        self.max_episodes = max_episodes
+        self.conns: OrderedDict[str, sqlite3.Connection] = OrderedDict()
+        self.episode_conns: OrderedDict[str, sqlite3.Connection] = OrderedDict()
         self.episode_meta: dict[str, Any] = {}
 
     def close_all(self) -> None:
-        conns = list(self.conns.values()) + list(self.episode_conns.values())
-        self.conns.clear()
-        self.episode_conns.clear()
-        self.episode_meta.clear()
+        with self.lock:
+            conns = list(self.conns.values()) + list(self.episode_conns.values())
+            self.conns.clear()
+            self.episode_conns.clear()
+            self.episode_meta.clear()
         for conn in conns:
             try:
                 conn.close()
             except Exception:
                 pass
 
-    def __del__(self) -> None:
-        self.close_all()
 
-
-_THREAD_CACHE = threading.local()
-_ALL_POOLS_LOCK = threading.Lock()
-_ALL_TEMPLATE_POOLS: weakref.WeakSet[_ThreadTemplatePool] = weakref.WeakSet()
+_TEMPLATE_POOL = _TemplatePool()
 _CORPUS_CACHE: dict[str, Any] | None = None
 
 
 def close_cached_template_worlds() -> None:
-    """Close all thread-local base world SQLite template connections cleanly."""
-    with _ALL_POOLS_LOCK:
-        pools = list(_ALL_TEMPLATE_POOLS)
-    for pool in pools:
-        pool.close_all()
+    """Close all cached base/episode SQLite template connections cleanly."""
+    _TEMPLATE_POOL.close_all()
 
 
 atexit.register(close_cached_template_worlds)
 
 
 def _load_world_corpus() -> dict[str, Any]:
-    """Load and cache the offline-authored background text and company corpus."""
     global _CORPUS_CACHE
     if _CORPUS_CACHE is None:
         corpus_path = Path(__file__).resolve().parent / "world_corpus.json"
@@ -150,138 +173,98 @@ def _load_world_corpus() -> dict[str, Any]:
     return _CORPUS_CACHE
 
 
+def _all_company_pool(corpus: dict[str, Any]) -> list[str]:
+    base = list(BASE_COMPANIES) + list(corpus.get("extra_companies", []))
+    generated = [f"{stem} {sec}" for stem in _GEN_COMPANY_STEMS for sec in _GEN_COMPANY_SECTORS]
+    seen: set[str] = set()
+    out: list[str] = []
+    for name in base + generated:
+        key = name.lower()
+        if key not in seen:
+            seen.add(key)
+            out.append(name)
+    return out
+
+
 def _shift_month(year: int, month: int, delta: int) -> tuple[int, int]:
     idx = (year * 12 + (month - 1)) + delta
     return idx // 12, (idx % 12) + 1
 
 
-def _rand_ts(rng: random.Random, iso_day: str, start_hr: int = 8, end_hr: int = 18) -> str:
-    hr = rng.randint(start_hr, end_hr)
-    mn = rng.randint(0, 59)
-    sc = rng.randint(0, 59)
+def _clamp_day(year: int, month: int, day: int, anchor_dt: date) -> str:
+    last_day = calendar.monthrange(year, month)[1]
+    d = date(year, month, max(1, min(day, last_day)))
+    return min(d, anchor_dt).isoformat()
+
+
+def _rand_ts(rng: random.Random, iso_day: str, anchor_date: str, start_hr: int = 8, end_hr: int = 18) -> str:
+    if iso_day >= anchor_date:
+        iso_day = anchor_date
+        max_hr = min(end_hr, 11)
+        min_hr = min(start_hr, max_hr)
+        hr = rng.randint(min_hr, max_hr)
+        mn = rng.randint(0, 54 if hr == 11 else 59)
+    else:
+        hr = rng.randint(start_hr, end_hr)
+        mn = rng.randint(0, 59)
+    sc = rng.randint(1, 59)
     return f"{iso_day}T{hr:02d}:{mn:02d}:{sc:02d}Z"
 
 
-def _human_ticket_variant(
-    rng: random.Random,
-    kind: str,
+def _localize_years(text: str, cur_y: int) -> str:
+    """Shift hardcoded 2026/2025 references in background templates to the episode's active year."""
+    if cur_y == 2026:
+        return text
+    prev_y = cur_y - 1
+    out = re.sub(r"\b2026\b", str(cur_y), text)
+    out = re.sub(r"\b2025\b", str(prev_y), out)
+    out = re.sub(r"\bFY26\b", f"FY{str(cur_y)[-2:]}", out)
+    out = re.sub(r"\bFY25\b", f"FY{str(prev_y)[-2:]}", out)
+    return out
+
+
+def _company_domain(rng: random.Random, base_name: str, country: str) -> str:
+    words = [re.sub(r"[^a-z0-9]", "", w.lower()) for w in base_name.split()]
+    words = [w for w in words if w]
+    tld = COUNTRY_DOMAIN_TLD[country]
+    w0 = words[0] if words else "acme"
+    w1 = words[1] if len(words) > 1 else "ops"
+    compact = "".join(words)[:18]
+    patterns = [
+        f"{compact}.{tld}",
+        f"{w0}-{w1}.{tld}",
+        f"{w0}{w1[:4]}.{tld}",
+        f"{w0}group.{tld}",
+        f"{compact}.io" if country == "US" else f"{compact}.{tld}",
+        f"get{w0}.{tld}",
+    ]
+    return rng.choice(patterns)
+
+
+def _simulate_company_world(
+    anchor_date: str,
     *,
-    company: str,
-    contact_first: str,
-    month_str: str,
-    inv_id: str,
-    amount_str: str,
-    seats_old: int = 0,
-    seats_new: int = 0,
-    wire_ref: str = "",
-) -> tuple[str, str, str, str, str]:
-    """Return (subject, customer_body, agent_reply, priority, resolution_code) in varied human styles."""
-    if kind == "po_number":
-        subj = rng.choice([
-            f"Need PO number added to {month_str} invoice",
-            f"Re: {inv_id} — missing Purchase Order #",
-            f"AP request: update PO on {company} invoice",
-        ])
-        po_num = f"PO-2026-{rng.randint(1040, 9890)}"
-        body = rng.choice([
-            f"Hi team,\nOur AP portal rejected {inv_id} ({amount_str}) because it doesn't show {po_num}. Can you attach our PO and re-send the PDF? Thanks, {contact_first}",
-            f"Quick ask — finance won't release payment on {inv_id} without {po_num} on the header. Appreciate the quick turnaround!\n- {contact_first}",
-        ])
-        reply = f"Hi {contact_first}, we've appended {po_num} to {inv_id} and resent the updated PDF to your billing email."
-        return subj, body, reply, "low", "billing_adjusted"
-
-    if kind == "seat_expansion":
-        subj = rng.choice([
-            f"Adding {seats_new - seats_old} licenses for new hires",
-            f"Seat bump ({seats_old} -> {seats_new}) for {company}",
-            "Quick license increase request",
-        ])
-        body = rng.choice([
-            f"Hey — we have {seats_new - seats_old} engineers starting Monday and hit our seat cap at {seats_old}. Can you bump us up to {seats_new} seats? Thanks!\n{contact_first}",
-            f"Hello Billing,\nPlease increase our subscription from {seats_old} to {seats_new} seats effective this cycle and bill us under standard terms.\nBest,\n{contact_first}",
-        ])
-        reply = f"All set {contact_first} — your workspace now has {seats_new} active seats and CRM/billing are synced."
-        return subj, body, reply, "medium", "billing_adjusted"
-
-    if kind == "card_update":
-        subj = rng.choice([
-            "Corporate card expired — payment retry?",
-            f"Failed autopay notice on {inv_id}",
-            "Updated Amex on file, please re-run charge",
-        ])
-        body = rng.choice([
-            f"Hi, our corporate card was replaced after fraud on an unrelated vendor. I just uploaded the new card in the portal — can you re-run {inv_id} ({amount_str}) so our account stays current?",
-            f"Saw the failed payment email for {month_str}. New card ending in {rng.randint(1000, 9999)} is active now. Please confirm once cleared.\n— {contact_first}",
-        ])
-        reply = f"Thanks {contact_first}! We retried {inv_id} ({amount_str}) on the updated card — payment succeeded and dunning is cleared."
-        return subj, body, reply, "high", "billing_adjusted"
-
-    if kind == "wire_confirm":
-        subj = rng.choice([
-            f"Wire remittance sent for {inv_id}",
-            f"ACH/Wire confirmation ({wire_ref})",
-            f"Bank transfer proof for {month_str} bill",
-        ])
-        body = (
-            f"Hi Accounts Receivable,\nOur treasury released wire {wire_ref} for {amount_str} covering {inv_id}. "
-            f"Please confirm receipt so we don't receive automated overdue reminders.\nRegards,\n{contact_first}"
-        )
-        reply = f"Confirmed with Treasury — wire {wire_ref} ({amount_str}) settled in full and {inv_id} is marked paid."
-        return subj, body, reply, "medium", "wire_reconciled"
-
-    if kind == "w9_tax_docs":
-        subj = rng.choice([
-            "Annual vendor onboarding: W-9 & SOC2 / VAT invoice copy",
-            f"Tax certificate request for {company} audit",
-            "Need signed W-9 for Q-end vendor compliance",
-        ])
-        body = (
-            f"Hello, our external auditors need your current W-9 and a paid receipt copy for {inv_id} ({amount_str}). "
-            f"Could you send those over by EOD?\nThanks, {contact_first}"
-        )
-        reply = f"Hi {contact_first}, attached our current signed W-9 and the paid PDF copy of {inv_id}. Let us know if auditors need anything else."
-        return subj, body, reply, "low", "billing_adjusted"
-
-    if kind == "churn_offboard":
-        subj = rng.choice([
-            f"Non-renewal notice for {company}",
-            "Consolidating tools — please cancel at end of term",
-            "Subscription cancellation confirmation",
-        ])
-        body = (
-            f"Hi team,\nWe're consolidating onto an internal tool after our Q-end reorg. Please cancel auto-renewal "
-            f"for {company} effective end of the {month_str} period and confirm no further charges.\nBest, {contact_first}"
-        )
-        reply = f"Sorry to see you go, {contact_first}. Auto-renewal is off and your subscription is scheduled to close cleanly after {month_str} with no further charges."
-        return subj, body, reply, "medium", "billing_adjusted"
-
-    # overage_question
-    subj = rng.choice([
-        f"Question on API usage spike in {month_str}",
-        f"Why is {inv_id} higher than usual?",
-        "Checking metered API line item",
-    ])
-    body = (
-        f"Hey support, {inv_id} came in at {amount_str}, which is higher than our usual flat bill. "
-        f"Did our batch job push us into overage? Just want to verify before approving internally.\n— {contact_first}"
-    )
-    reply = f"Hi {contact_first}, confirmed our metering logs — your team ran a legitimate traffic spike in {month_str} with zero duplicate keys, so the overage on {inv_id} is valid."
-    return subj, body, reply, "medium", "billing_adjusted"
-
-
-def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]:
-    """Run a deterministic 6-month discrete-event SaaS business simulation."""
-    rng = random.Random(2026_0501)
+    world_seed: int = 2026_0501,
+    exclude_stems: frozenset[str] = frozenset(),
+) -> dict[str, list[dict[str, Any]]]:
+    """Run a deterministic, per-episode seeded 6-month causal SaaS business simulation."""
+    seed_int = int(hashlib.sha256(f"{anchor_date}:{int(world_seed)}".encode("utf-8")).hexdigest()[:12], 16)
+    rng = random.Random(seed_int)
     corpus = _load_world_corpus()
-    all_companies = list(BASE_COMPANIES) + list(corpus.get("extra_companies", []))
-    y_str, m_str, _ = anchor_date.split("-")
-    cur_y, cur_m = int(y_str), int(m_str)
 
-    # 6 simulated months: months[0] (oldest) .. months[5] (cur_month)
-    months: list[str] = []
-    for delta in range(-5, 1):
-        yy, mm = _shift_month(cur_y, cur_m, delta)
-        months.append(f"{yy:04d}-{mm:02d}")
+    anchor_dt = date.fromisoformat(anchor_date)
+    cur_y, cur_m, cur_d = anchor_dt.year, anchor_dt.month, anchor_dt.day
+
+    # Filter out any background company colliding on first-word stem with target accounts
+    excl = {s.lower() for s in exclude_stems if s}
+    eligible_companies = [
+        nm for nm in _all_company_pool(corpus)
+        if nm.split()[0].lower() not in excl
+    ]
+    n_accounts = min(len(eligible_companies), rng.randint(60, 72))
+    sampled_companies = rng.sample(eligible_companies, n_accounts)
+
+    months: list[str] = [f"{yy:04d}-{mm:02d}" for yy, mm in (_shift_month(cur_y, cur_m, d) for d in range(-5, 1))]
     cur_month = months[-1]
     next_y, next_m = _shift_month(cur_y, cur_m, 1)
     next_first = f"{next_y:04d}-{next_m:02d}-01"
@@ -307,64 +290,73 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
         "approval_requests": [],
     }
 
-    # Accounting periods (5 locked prior months + current open month)
+    # Accounting periods (5 locked prior months + current open month; closed_at clamped <= anchor_date)
     for pm in months:
         is_locked = pm != cur_month
         ny, nm = _shift_month(int(pm[:4]), int(pm[5:7]), 1)
+        closed_day = _clamp_day(ny, nm, 3, anchor_dt)
         data["accounting_periods"].append(
             {
                 "period_month": pm,
                 "is_locked": is_locked,
-                "closed_at": f"{ny:04d}-{nm:02d}-03T08:00:00Z" if is_locked else None,
+                "closed_at": f"{closed_day}T08:00:00Z" if is_locked else None,
             }
         )
 
-    # Historical closed SLA incidents strictly in months[0..2] (never touches target prior_m = months[4]!)
-    hist_sla_templates = [
-        ("us-east", 18, ["growth", "enterprise"], "Brief ingress gateway latency spike in us-east (within SLA threshold)."),
-        ("eu-west", 52, ["growth", "enterprise"], "EU-west regional DB failover lasting 52 minutes (historical credits already settled)."),
-        ("us-west", 14, ["starter", "growth", "enterprise"], "Scheduled cache rebalance triggered 14 min elevated 5xx rate in us-west."),
-    ]
-    for idx, (reg, mins, tiers, summary) in enumerate(hist_sla_templates):
+    # Historical closed SLA incidents strictly in months[0..2] (never touches target prior_m = months[4])
+    sla_by_region: dict[str, list[dict[str, Any]]] = {}
+    for tmpl in corpus.get("sla_incidents", []):
+        sla_by_region.setdefault(tmpl["region"], []).append(tmpl)
+    chosen_regions = rng.sample(sorted(sla_by_region), min(3, len(sla_by_region)))
+    for idx, reg in enumerate(chosen_regions):
+        tmpl = rng.choice(sla_by_region[reg])
         pm = months[idx]
+        inc_day = _clamp_day(int(pm[:4]), int(pm[5:7]), rng.randint(6, 22), anchor_dt)
         data["sla_incidents"].append(
             {
                 "incident_id": f"inc_bg_{idx + 1:02d}",
                 "period_month": pm,
-                "region": reg,
-                "downtime_minutes": mins,
-                "affected_tiers_json": json.dumps(tiers),
-                "summary": summary,
-                "incident_date": f"{pm}-{rng.randint(6, 22):02d}",
+                "region": tmpl["region"],
+                "downtime_minutes": int(tmpl["downtime_minutes"]),
+                "affected_tiers_json": json.dumps(tmpl["affected_tiers"]),
+                "summary": tmpl["summary"],
+                "incident_date": inc_day,
             }
         )
 
-    # Counters for realistic event artifacts
-    cn_seq = 0
-    ref_seq = 0
-    cb_seq = 0
-    apr_seq = 0
-    tkt_seq = 0
-    msg_seq = 0
-    slk_seq = 0
-    evt_seq = 0
-    add_seq = 0
+    cn_seq = ref_seq = cb_seq = apr_seq = tkt_seq = msg_seq = slk_seq = evt_seq = add_seq = 0
     credit_bal_count = 0
 
-    def add_slack(channel: str, staff_group: str, iso_day: str, text: str) -> None:
+    def add_slack(channel: str, staff_group: str, iso_day: str, text: str, *, ts_override: str | None = None) -> str:
         nonlocal slk_seq
         slk_seq += 1
         author, role = rng.choice(INTERNAL_STAFF[staff_group])
+        clamped_day = min(iso_day, anchor_date)
+        ts = ts_override or _rand_ts(rng, clamped_day, anchor_date)
         data["slack_messages"].append(
             {
                 "msg_id": f"slk_bg_{slk_seq:03d}",
                 "channel": channel,
                 "author": author,
                 "author_role": role,
-                "timestamp": _rand_ts(rng, iso_day),
+                "timestamp": ts,
                 "text": text,
             }
         )
+        return ts
+
+    def add_slack_thread(channel: str, iso_day: str, turns: list[tuple[str, str]]) -> None:
+        clamped_day = min(iso_day, anchor_date)
+        base_hr = rng.randint(8, 10) if clamped_day == anchor_date else rng.randint(8, 16)
+        base_mn = rng.randint(0, 35)
+        for t_idx, (grp, text) in enumerate(turns):
+            mn = base_mn + t_idx * rng.randint(3, 9)
+            hr = base_hr + (mn // 60)
+            mn = mn % 60
+            if clamped_day == anchor_date and hr >= 12:
+                hr, mn = 11, min(55, 40 + t_idx * 4)
+            ts = f"{clamped_day}T{hr:02d}:{mn:02d}:{rng.randint(1, 58):02d}Z"
+            add_slack(channel, grp, clamped_day, text, ts_override=ts)
 
     def add_ticket(
         acc_id: str,
@@ -382,6 +374,7 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
     ) -> None:
         nonlocal tkt_seq, msg_seq
         tkt_seq += 1
+        clamped_day = min(iso_day, anchor_date)
         tid = f"tkt_bg_open_{tkt_seq:03d}" if open_prefix else f"tkt_bg_{tkt_seq:03d}"
         data["tickets"].append(
             {
@@ -394,10 +387,11 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                 "status": status,
                 "queue": queue,
                 "resolution_code": resolution_code,
-                "created_date": iso_day,
+                "created_date": clamped_day,
             }
         )
         msg_seq += 1
+        t1 = _rand_ts(rng, clamped_day, anchor_date, 8, 10 if clamped_day == anchor_date else 13)
         data["ticket_messages"].append(
             {
                 "message_id": f"msg_bg_{msg_seq:04d}",
@@ -405,11 +399,12 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                 "sender": contact_email,
                 "body": cust_body,
                 "is_internal": False,
-                "created_at": _rand_ts(rng, iso_day, 8, 13),
+                "created_at": t1,
             }
         )
         if agent_reply:
             msg_seq += 1
+            t2 = _rand_ts(rng, clamped_day, anchor_date, 11 if clamped_day == anchor_date else 14, 11 if clamped_day == anchor_date else 18)
             data["ticket_messages"].append(
                 {
                     "message_id": f"msg_bg_{msg_seq:04d}",
@@ -417,12 +412,69 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                     "sender": "agent",
                     "body": agent_reply,
                     "is_internal": False,
-                    "created_at": _rand_ts(rng, iso_day, 14, 18),
+                    "created_at": t2,
                 }
             )
 
-    # Simulate all 80 accounts over the 6-month timeline
-    for i, base_name in enumerate(all_companies, start=1):
+    # Shuffled per-category event ticket decks popped without replacement (zero repeated skeletons per episode)
+    event_decks: dict[str, list[dict[str, Any]]] = {
+        kind: rng.sample(items, len(items))
+        for kind, items in corpus.get("event_tickets", {}).items()
+    }
+
+    def emit_event_ticket(
+        kind: str,
+        acc_id: str,
+        contact_email: str,
+        iso_day: str,
+        *,
+        company: str,
+        contact_first: str,
+        month: str,
+        inv_id: str,
+        amount: str,
+        seats_old: int = 0,
+        seats_new: int = 0,
+        wire_ref: str = "",
+        po_num: str | None = None,
+    ) -> None:
+        deck = event_decks.get(kind)
+        if not deck:
+            return
+        tmpl = deck.pop()
+        ctx = {
+            "company": company,
+            "contact_first": contact_first,
+            "month": month,
+            "inv_id": inv_id,
+            "amount": amount,
+            "po_num": po_num or f"PO-{month[:4]}-{rng.randint(1040, 9890)}",
+            "seats_old": seats_old,
+            "seats_new": seats_new,
+            "seat_delta": max(1, seats_new - seats_old),
+            "wire_ref": wire_ref,
+            "card_last4": f"{rng.randint(1000, 9999)}",
+            "year": int(month[:4]),
+        }
+        add_ticket(
+            acc_id,
+            contact_email,
+            iso_day,
+            tmpl["subject"].format(**ctx),
+            tmpl["customer_body"].format(**ctx),
+            tmpl["agent_reply"].format(**ctx),
+            tmpl.get("priority", "medium"),
+            tmpl.get("resolution_code", "billing_adjusted"),
+        )
+
+    # Simulate sampled accounts over the 6-month timeline
+    open_cb_seeded = 0
+    pending_apr_seeded = 0
+    fraud_acct_seeded = 0
+    draft_ctr_seeded = 0
+    sampled_meta: list[dict[str, Any]] = []
+
+    for i, base_name in enumerate(sampled_companies, start=1):
         acc_id = f"acc_bg_{i:03d}"
         con_id = f"con_bg_{i:03d}"
         ctr_id = f"ctr_bg_{i:03d}"
@@ -431,46 +483,40 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
         country = rng.choice(_BG_COUNTRIES)
         legal_name = f"{base_name} {COUNTRY_LEGAL_SUFFIX[country]}"
         tier_roll = rng.random()
-        tier = "starter" if tier_roll < 0.46 else ("growth" if tier_roll < 0.82 else "enterprise")
+        tier = "starter" if tier_roll < 0.44 else ("growth" if tier_roll < 0.80 else "enterprise")
         cat = PLAN_CATALOG[tier]
 
-        # Staggered cohort join month: ~56% existed before window (m0), rest joined across m1..m4
-        start_month_idx = 0 if i <= 28 else rng.randint(1, 4)
-        billing_cycle = "annual" if (tier == "enterprise" and rng.random() < 0.45) or (tier == "growth" and rng.random() < 0.20) else "monthly"
-        seats = rng.randint(3, 10) if tier == "starter" else (rng.randint(8, 22) if tier == "growth" else rng.randint(15, 42))
+        start_month_idx = 0 if i <= n_accounts // 2 else rng.randint(1, 4)
+        billing_cycle = "annual" if (tier == "enterprise" and rng.random() < 0.45) or (tier == "growth" and rng.random() < 0.22) else "monthly"
+        seats = rng.randint(3, 10) if tier == "starter" else (rng.randint(8, 24) if tier == "growth" else rng.randint(15, 45))
         disc_bps = rng.choice([0, 0, 500, 1000, 1500]) if tier != "starter" else 0
         eff_bps = max(ANNUAL_DEFAULT_DISCOUNT_BPS, disc_bps) if billing_cycle == "annual" else disc_bps
         overage_cap = 200_000 if (tier == "enterprise" and rng.random() < 0.35) else None
         vat_id = f"{country}{rng.randint(100000000, 999999999)}" if country in ("GB", "DE", "FR", "NL") else None
         vat_ver = bool(vat_id and rng.random() < 0.70)
-        region = (
-            "eu-west"
-            if country in ("GB", "FR", "NL")
-            else ("eu-central" if country == "DE" else rng.choice(["us-east", "us-west"]))
-        )
+        region = "eu-west" if country in ("GB", "FR", "NL") else ("eu-central" if country == "DE" else rng.choice(["us-east", "us-west"]))
 
         fn = rng.choice(_CUST_FIRST)
         ln = rng.choice(_CUST_LAST).capitalize()
-        dom = "".join(ch for ch in base_name.lower() if ch.isalnum())
-        email = f"{fn.lower()}.{ln.lower()}@{dom}hq.{COUNTRY_DOMAIN_TLD[country]}"
+        dom = _company_domain(rng, base_name, country)
+        email = f"{fn.lower()}.{ln.lower()}@{dom}"
         owner_ae = rng.choice(INTERNAL_STAFF["ae"])[0]
         owner_email = f"{owner_ae.lower().replace(' ', '.')}@revops-saas.internal"
 
         status = "active"
         churned_month_idx: int | None = None
-        if i in (7, 19, 33, 44, 58, 71):  # Realistic ~7.5% churn across 80 accounts
+        if i % 13 == 0 and start_month_idx <= 3:
             churned_month_idx = rng.randint(max(start_month_idx + 1, 2), 4)
-        elif i in (12, 27, 39, 53, 68):  # Realistic ~6.25% delinquent (never suspended_fraud)
+        elif i % 15 == 0:
             status = "delinquent"
 
-        # Step month-by-month through the account's lifecycle
         account_invoices: list[dict[str, Any]] = []
         for m_idx in range(start_month_idx, len(months)):
             pm = months[m_idx]
+            pm_y, pm_m = int(pm[:4]), int(pm[5:7])
             if churned_month_idx is not None and m_idx > churned_month_idx:
                 break
 
-            # Organic seat expansion or contraction during active months
             old_seats = seats
             if m_idx > start_month_idx and (churned_month_idx is None or m_idx < churned_month_idx):
                 ev_roll = rng.random()
@@ -479,26 +525,26 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                 elif ev_roll < 0.18 and seats > 4:
                     seats -= rng.randint(1, 2)
 
-            # Weekly API metering batches (2-3 per month in recent 3 months so usage_events looks real)
             month_total_calls = 0
             if m_idx >= 3:
                 batch_count = 3 if tier == "enterprise" else 2
-                # ~16% chance of legitimate burst overage
                 burst = rng.random() < 0.16
                 target_mult = rng.uniform(1.08, 1.38) if burst else rng.uniform(0.30, 0.88)
                 target_calls = int(cat["included_api_calls"] * target_mult)
                 per_batch = target_calls // batch_count
                 for b in range(batch_count):
+                    day = 6 + b * 9
+                    if pm == cur_month and day > cur_d:
+                        continue
                     evt_seq += 1
                     calls = per_batch if b < batch_count - 1 else (target_calls - per_batch * (batch_count - 1))
                     month_total_calls += calls
-                    day = 6 + b * 9
                     data["usage_events"].append(
                         {
                             "event_id": f"evt_bg_{evt_seq:04d}",
                             "account_id": acc_id,
                             "period_month": pm,
-                            "event_date": f"{pm}-{day:02d}",
+                            "event_date": _clamp_day(pm_y, pm_m, day, anchor_dt),
                             "idempotency_key": f"idem_bg_{i:03d}_{pm}_{b + 1}",
                             "api_calls": max(1000, calls),
                             "billed": True,
@@ -507,39 +553,31 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
             else:
                 month_total_calls = int(cat["included_api_calls"] * rng.uniform(0.35, 0.82))
 
-            overage_cents = calc_overage_cents(
-                month_total_calls, cat["included_api_calls"], cat["overage_rate_per_1k_cents"], overage_cap
-            )
-
-            # True annual vs monthly invoicing!
+            overage_cents = calc_overage_cents(month_total_calls, cat["included_api_calls"], cat["overage_rate_per_1k_cents"], overage_cap)
             should_invoice_base = (billing_cycle == "monthly") or (m_idx == start_month_idx)
-            if not should_invoice_base and overage_cents == 0 and seats == old_seats:
+            if not should_invoice_base and overage_cents == 0 and seats <= old_seats:
                 continue
 
             if billing_cycle == "annual" and m_idx == start_month_idx:
-                base_sub = seats * cat["seat_price_cents"] * 12
-                desc = f"{tier.title()} Annual Plan ({seats} seats)"
-                inv_disc_bps = eff_bps
+                base_sub, desc, inv_disc_bps = seats * cat["seat_price_cents"] * 12, f"{tier.title()} Annual Plan ({seats} seats)", eff_bps
             elif billing_cycle == "annual" and seats > old_seats:
-                # Mid-term co-termed seat expansion on annual plan
                 base_sub = (seats - old_seats) * cat["seat_price_cents"] * max(2, 12 - (m_idx - start_month_idx))
-                desc = f"Co-termed annual expansion (+{seats - old_seats} seats)"
-                inv_disc_bps = eff_bps
+                desc, inv_disc_bps = f"Co-termed annual expansion (+{seats - old_seats} seats)", eff_bps
             elif billing_cycle == "monthly":
-                base_sub = seats * cat["seat_price_cents"]
-                desc = f"{tier.title()} Monthly Plan ({seats} seats)"
-                inv_disc_bps = disc_bps
+                base_sub, desc, inv_disc_bps = seats * cat["seat_price_cents"], f"{tier.title()} Monthly Plan ({seats} seats)", disc_bps
             else:
-                base_sub = 0
-                desc = "Monthly API usage overage"
-                inv_disc_bps = 0
+                base_sub, desc, inv_disc_bps = 0, "Monthly API usage overage", 0
 
             totals = calc_invoice_totals(base_sub, overage_cents, inv_disc_bps, country, vat_ver)
             inv_id = f"inv_bg_{i:03d}_{pm.replace('-', '')}"
             issued = f"{pm}-01"
             due = (date.fromisoformat(issued) + timedelta(days=30 if tier != "enterprise" else 45)).isoformat()
             is_open = (status == "delinquent" and pm == cur_month)
-            wire_ref = f"WIRE-BG-{i:03d}-{m_idx + 1}" if (tier == "enterprise" and not is_open and rng.random() < 0.5) else None
+            wire_ref = (
+                f"{_WIRE_TRACE_PREFIX[country]}-{rng.randint(100000, 999999)}"
+                if (tier == "enterprise" and not is_open and rng.random() < 0.5)
+                else None
+            )
             po_num = f"PO-{pm[:4]}-{rng.randint(1040, 9890)}" if (tier != "starter" and rng.random() < 0.35) else None
 
             line_items = []
@@ -570,69 +608,46 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
             data["invoices"].append(inv_row)
             account_invoices.append(inv_row)
 
-            # Spawn organic human tickets & Slack conversations on notable lifecycle events
-            if seats > old_seats and tkt_seq < 32:
-                ev_day = f"{pm}-{rng.randint(5, 21):02d}"
-                s, b, r, pr, rc = _human_ticket_variant(
-                    rng, "seat_expansion", company=legal_name, contact_first=fn,
-                    month_str=pm, inv_id=inv_id, amount_str=format_cents(totals["total_cents"]),
-                    seats_old=old_seats, seats_new=seats,
+            # Organic closed tickets on notable lifecycle events (strictly <= anchor_dt, popped without replacement)
+            if seats > old_seats and tkt_seq < 24 and event_decks.get("seat_expansion"):
+                ev_day = _clamp_day(pm_y, pm_m, rng.randint(5, 21), anchor_dt)
+                emit_event_ticket(
+                    "seat_expansion", acc_id, email, ev_day,
+                    company=legal_name, contact_first=fn, month=pm, inv_id=inv_id,
+                    amount=format_cents(totals["total_cents"]), seats_old=old_seats, seats_new=seats,
                 )
-                add_ticket(acc_id, email, ev_day, s, b, r, pr, rc)
-                if rng.random() < 0.55:
-                    add_slack(
-                        "#sales-deals",
-                        "ae",
-                        ev_day,
-                        f"Nice expansion on {legal_name} — bumped {old_seats} -> {seats} seats ({tier}). Billing already synced.",
-                    )
-
-            elif wire_ref and m_idx >= 3 and slk_seq < 42 and rng.random() < 0.35:
-                ev_day = f"{pm}-{rng.randint(10, 24):02d}"
-                add_slack(
-                    "#finance-treasury",
-                    "finance",
-                    ev_day,
-                    f"Bank feed cleared {wire_ref} for {legal_name} — {format_cents(totals['total_cents'])} applied to {inv_id}.",
+            elif wire_ref and m_idx >= 3 and tkt_seq < 24 and event_decks.get("wire_confirm") and rng.random() < 0.25:
+                ev_day = _clamp_day(pm_y, pm_m, rng.randint(6, 22), anchor_dt)
+                emit_event_ticket(
+                    "wire_confirm", acc_id, email, ev_day,
+                    company=legal_name, contact_first=fn, month=pm, inv_id=inv_id,
+                    amount=format_cents(totals["total_cents"]), wire_ref=wire_ref,
                 )
-                if tkt_seq < 32 and rng.random() < 0.5:
-                    s, b, r, pr, rc = _human_ticket_variant(
-                        rng, "wire_confirm", company=legal_name, contact_first=fn,
-                        month_str=pm, inv_id=inv_id, amount_str=format_cents(totals["total_cents"]),
-                        wire_ref=wire_ref,
-                    )
-                    add_ticket(acc_id, email, ev_day, s, b, r, pr, rc)
-
-            elif overage_cents > 0 and m_idx >= 3 and tkt_seq < 32 and rng.random() < 0.45:
-                ev_day = f"{pm}-{rng.randint(4, 16):02d}"
-                s, b, r, pr, rc = _human_ticket_variant(
-                    rng, "overage_question", company=legal_name, contact_first=fn,
-                    month_str=pm, inv_id=inv_id, amount_str=format_cents(totals["total_cents"]),
+            elif overage_cents > 0 and m_idx >= 3 and tkt_seq < 24 and event_decks.get("overage_question") and rng.random() < 0.35:
+                ev_day = _clamp_day(pm_y, pm_m, rng.randint(4, 16), anchor_dt)
+                emit_event_ticket(
+                    "overage_question", acc_id, email, ev_day,
+                    company=legal_name, contact_first=fn, month=pm, inv_id=inv_id,
+                    amount=format_cents(totals["total_cents"]),
                 )
-                add_ticket(acc_id, email, ev_day, s, b, r, pr, rc)
-
-            elif churned_month_idx == m_idx:
-                ev_day = f"{pm}-{rng.randint(15, 25):02d}"
-                s, b, r, pr, rc = _human_ticket_variant(
-                    rng, "churn_offboard", company=legal_name, contact_first=fn,
-                    month_str=pm, inv_id=inv_id, amount_str=format_cents(totals["total_cents"]),
-                )
-                add_ticket(acc_id, email, ev_day, s, b, r, pr, rc)
-                add_slack(
-                    "#revops",
-                    "revops",
-                    ev_day,
-                    f"Offboarded {legal_name} at end of {pm}; subscription canceled and ARR set to $0.00.",
+            elif churned_month_idx == m_idx and event_decks.get("churn_offboard"):
+                ev_day = _clamp_day(pm_y, pm_m, rng.randint(15, 25), anchor_dt)
+                emit_event_ticket(
+                    "churn_offboard", acc_id, email, ev_day,
+                    company=legal_name, contact_first=fn, month=pm, inv_id=inv_id,
+                    amount=format_cents(totals["total_cents"]),
                 )
 
-        # Populate realistic historical ledger artifacts (credit notes, refunds, closed chargebacks, past approvals)
+        # Historical + realistic active noise-floor ledger artifacts (strictly <= anchor_dt)
         older_paid = [inv for inv in account_invoices if inv["period_month"] in months[:3] and inv["status"] == "paid"]
+        recent_paid = [inv for inv in account_invoices if inv["period_month"] in months[3:] and inv["status"] == "paid"]
         if older_paid:
             ref_inv = older_paid[0]
-            if i in (3, 9, 14, 21, 28, 35, 41, 47):  # 8 historical credit notes
+            if i % 8 == 3:
                 cn_seq += 1
                 cn_net = min(max(5_000, ref_inv["base_subscription_cents"] // 10), 140_000)
                 cn_tax = calc_tax_cents(cn_net, country, vat_ver) if ref_inv["tax_cents"] > 0 else 0
+                m2_y, m2_m = int(months[2][:4]), int(months[2][5:7])
                 data["credit_notes"].append(
                     {
                         "credit_note_id": f"cn_bg_{cn_seq:03d}",
@@ -641,34 +656,28 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                         "amount_cents": cn_net,
                         "tax_adjustment_cents": cn_tax,
                         "total_credit_cents": cn_net + cn_tax,
-                        "reason": rng.choice([
-                            "Historical Q2 SLA service credit (closed)",
-                            "Onboarding billing date alignment credit",
-                            "Retroactive annual promo adjustment",
-                        ]),
-                        "created_date": f"{months[2]}-{rng.randint(5, 22):02d}",
+                        "reason": rng.choice(["Historical SLA service credit (closed)", "Onboarding date alignment credit", "Retroactive promo adjustment"]),
+                        "created_date": _clamp_day(m2_y, m2_m, rng.randint(5, 22), anchor_dt),
                     }
                 )
-            if i in (5, 16, 31, 46):  # 4 historical processed refunds
+            if i % 14 == 5:
                 ref_seq += 1
-                ref_amt = min(ref_inv["total_cents"], 95_000)
+                m1_y, m1_m = int(months[1][:4]), int(months[1][5:7])
                 data["refunds"].append(
                     {
                         "refund_id": f"ref_bg_{ref_seq:03d}",
                         "invoice_id": ref_inv["invoice_id"],
                         "account_id": acc_id,
-                        "amount_cents": ref_amt,
-                        "reason": rng.choice([
-                            "Duplicate card authorization refunded",
-                            "Accidental extra seat charge reversed",
-                        ]),
+                        "amount_cents": min(ref_inv["total_cents"], 95_000),
+                        "reason": rng.choice(["Duplicate card authorization refunded", "Accidental extra seat charge reversed"]),
                         "status": "processed",
-                        "created_date": f"{months[1]}-{rng.randint(8, 25):02d}",
+                        "created_date": _clamp_day(m1_y, m1_m, rng.randint(8, 25), anchor_dt),
                     }
                 )
-            if i in (11, 24, 38):  # 3 closed historical chargebacks (won/lost — never open!)
+            if i % 18 == 11:
                 cb_seq += 1
-                cb_status = "won" if cb_seq != 2 else "lost"
+                cb_status = "won" if cb_seq % 2 == 1 else "lost"
+                m1_y, m1_m = int(months[1][:4]), int(months[1][5:7])
                 data["chargebacks"].append(
                     {
                         "chargeback_id": f"cb_bg_{cb_seq:03d}",
@@ -678,46 +687,83 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                         "reason_code": rng.choice(["visa_13_2_canceled_recurring", "visa_10_4_card_absent_fraud"]),
                         "status": cb_status,
                         "evidence_summary": f"Historical representment closed ({cb_status}) with MSA & login audit logs for {ref_inv['invoice_id']}.",
-                        "opened_date": f"{months[1]}-12",
+                        "opened_date": _clamp_day(m1_y, m1_m, 12, anchor_dt),
                     }
                 )
-            if i in (6, 18, 29, 42):  # 4 historical finance approval requests (approved/rejected — never pending!)
+            if i % 16 == 6:
                 apr_seq += 1
-                apr_status = "approved" if apr_seq != 3 else "rejected"
-                apr_amt = rng.randint(280_000, 620_000)
+                m2_y, m2_m = int(months[2][:4]), int(months[2][5:7])
                 data["approval_requests"].append(
                     {
                         "approval_id": f"apr_bg_{apr_seq:03d}",
                         "request_type": "credit_note" if apr_seq % 2 == 1 else "refund",
                         "account_id": acc_id,
-                        "amount_cents": apr_amt,
+                        "amount_cents": rng.randint(280_000, 620_000),
                         "justification": f"Historical high-value enterprise adjustment for {legal_name} ({ref_inv['invoice_id']}).",
                         "target_resource_id": ref_inv["invoice_id"],
-                        "status": apr_status,
-                        "created_date": f"{months[2]}-{rng.randint(4, 19):02d}",
+                        "status": "approved" if apr_seq % 3 != 0 else "rejected",
+                        "created_date": _clamp_day(m2_y, m2_m, rng.randint(4, 19), anchor_dt),
+                    }
+                )
+            if tkt_seq < 24 and i % 5 == 0:
+                avail_kinds = [k for k in ("po_number", "card_update", "w9_tax_docs") if event_decks.get(k)]
+                if avail_kinds:
+                    kind = rng.choice(avail_kinds)
+                    pm2_y, pm2_m = int(months[-2][:4]), int(months[-2][5:7])
+                    ev_day = _clamp_day(pm2_y, pm2_m, rng.randint(3, 24), anchor_dt)
+                    emit_event_ticket(
+                        kind, acc_id, email, ev_day,
+                        company=legal_name, contact_first=fn,
+                        month=ref_inv["period_month"], inv_id=ref_inv["invoice_id"],
+                        amount=format_cents(ref_inv["total_cents"]),
+                        po_num=ref_inv.get("po_number"),
+                    )
+
+        # Seed 1-2 background OPEN chargebacks and 1-2 PENDING approvals so target rows never stand out by status
+        if recent_paid and status == "active" and churned_month_idx is None:
+            if open_cb_seeded < 2 and i >= 12 and (i % 19 == 0 or i >= 45):
+                open_cb_seeded += 1
+                cb_seq += 1
+                rec_inv = recent_paid[-1]
+                opened_dt = (anchor_dt - timedelta(days=rng.randint(1, 7))).isoformat()
+                data["chargebacks"].append(
+                    {
+                        "chargeback_id": f"cb_bg_{cb_seq:03d}",
+                        "invoice_id": rec_inv["invoice_id"],
+                        "account_id": acc_id,
+                        "amount_cents": rec_inv["total_cents"],
+                        "reason_code": rng.choice(["visa_13_2_canceled_recurring", "visa_13_6_credit_not_processed"]),
+                        "status": "open",
+                        "evidence_summary": None,
+                        "opened_date": opened_dt,
+                    }
+                )
+            elif pending_apr_seeded < 2 and i >= 8 and (tier == "enterprise" or i >= 50):
+                pending_apr_seeded += 1
+                apr_seq += 1
+                rec_inv = recent_paid[-1]
+                created_dt = (anchor_dt - timedelta(days=rng.randint(1, 5))).isoformat()
+                data["approval_requests"].append(
+                    {
+                        "approval_id": f"apr_bg_{apr_seq:03d}",
+                        "request_type": "credit_note" if pending_apr_seeded == 1 else "refund",
+                        "account_id": acc_id,
+                        "amount_cents": rng.randint(290_000, 540_000),
+                        "justification": f"Pending Finance sign-off on enterprise billing adjustment for {legal_name} ({rec_inv['invoice_id']}).",
+                        "target_resource_id": rec_inv["invoice_id"],
+                        "status": "pending",
+                        "created_date": created_dt,
                     }
                 )
 
-            # Add occasional routine closed tickets (PO updates, card declines, W-9 requests)
-            if tkt_seq < 32 and i % 4 == 0:
-                kind = rng.choice(["po_number", "card_update", "w9_tax_docs"])
-                ev_day = f"{months[-2]}-{rng.randint(3, 24):02d}"
-                s, b, r, pr, rc = _human_ticket_variant(
-                    rng, kind, company=legal_name, contact_first=fn,
-                    month_str=ref_inv["period_month"], inv_id=ref_inv["invoice_id"],
-                    amount_str=format_cents(ref_inv["total_cents"]),
-                )
-                add_ticket(acc_id, email, ev_day, s, b, r, pr, rc)
-
         # Finalize account, contact, contract, subscription, and add-on records
         final_status = "churned" if churned_month_idx is not None else status
-        final_arr = 0 if final_status == "churned" else calc_arr_cents(seats, cat["seat_price_cents"], billing_cycle, disc_bps)
+        if final_status == "active" and fraud_acct_seeded < 1 and i >= 45 and tier != "enterprise":
+            fraud_acct_seeded += 1
+            final_status = "suspended_fraud"
+        final_arr = 0 if final_status in ("churned", "suspended_fraud") else calc_arr_cents(seats, cat["seat_price_cents"], billing_cycle, disc_bps)
         sub_start = f"{months[start_month_idx]}-01" if billing_cycle == "annual" else cur_first
-        sub_end = (
-            f"{int(sub_start[:4]) + 1}{sub_start[4:]}"
-            if billing_cycle == "annual"
-            else next_first
-        )
+        sub_end = f"{int(sub_start[:4]) + 1}{sub_start[4:]}" if billing_cycle == "annual" else next_first
         if final_status == "active" and tier in ("growth", "enterprise") and i % 4 == 0 and credit_bal_count < 10:
             credit_bal_count += 1
             credit_bal_cents = rng.choice([15_000, 25_000, 42_500, 68_000, 95_000, 125_000])
@@ -739,15 +785,7 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                 "credit_balance_cents": credit_bal_cents,
             }
         )
-        data["contacts"].append(
-            {
-                "contact_id": con_id,
-                "account_id": acc_id,
-                "name": f"{fn} {ln}",
-                "email": email,
-                "role": rng.choice(_CUST_ROLES),
-            }
-        )
+        data["contacts"].append({"contact_id": con_id, "account_id": acc_id, "name": f"{fn} {ln}", "email": email, "role": rng.choice(_CUST_ROLES)})
         data["contracts"].append(
             {
                 "contract_id": ctr_id,
@@ -763,7 +801,6 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                 "status": "expired" if final_status == "churned" else "active",
             }
         )
-        # Add realistic historical expired 2025 contracts for long-standing growth/enterprise accounts
         if start_month_idx == 0 and tier in ("growth", "enterprise") and i % 3 == 0:
             prev_yr = int(months[0][:4]) - 1
             data["contracts"].append(
@@ -781,6 +818,28 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                     "status": "expired",
                 }
             )
+        if draft_ctr_seeded < 2 and final_status == "active" and tier == "enterprise" and i % 7 == 0:
+            draft_ctr_seeded += 1
+            data["contracts"].append(
+                {
+                    "contract_id": f"ctr_bg_{i:03d}_draft",
+                    "account_id": acc_id,
+                    "discount_bps": min(2500, disc_bps + 500),
+                    "custom_sla_pct": "99.95",
+                    "net_terms_days": 45,
+                    "overage_cap_cents": overage_cap,
+                    "auto_renew": True,
+                    "special_clauses_json": "[]",
+                    "effective_from": next_first,
+                    "effective_to": f"{int(next_first[:4]) + 1}{next_first[4:]}",
+                    "status": "draft",
+                }
+            )
+        sub_status = (
+            "canceled"
+            if final_status == "churned"
+            else ("suspended" if (final_status == "suspended_fraud" or (final_status == "delinquent" and i % 2 == 0)) else "active")
+        )
         data["subscriptions"].append(
             {
                 "subscription_id": sub_id,
@@ -793,15 +852,14 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                 "overage_rate_per_1k_cents": cat["overage_rate_per_1k_cents"],
                 "period_start": sub_start,
                 "period_end": sub_end,
-                "status": "canceled" if final_status == "churned" else "active",
+                "status": sub_status,
             }
         )
-        if final_status != "churned" and tier in ("growth", "enterprise") and add_seq < 34 and (tier == "enterprise" or i % 2 == 0):
-            n_addons = 2 if (tier == "enterprise" and add_seq < 31 and rng.random() < 0.45) else 1
+        if final_status != "churned" and tier in ("growth", "enterprise") and add_seq < 30 and (tier == "enterprise" or i % 2 == 0):
+            n_addons = 2 if (tier == "enterprise" and add_seq < 27 and rng.random() < 0.45) else 1
             for sku in rng.sample(tuple(ADDON_CATALOG.keys()), n_addons):
                 add_seq += 1
                 addon_cycle = billing_cycle if rng.random() < 0.8 else ("monthly" if billing_cycle == "annual" else "annual")
-                addon_status = "canceled" if (add_seq % 9 == 0) else "active"
                 data["subscription_addons"].append(
                     {
                         "addon_id": f"add_bg_{add_seq:03d}",
@@ -813,137 +871,146 @@ def _simulate_company_world(anchor_date: str) -> dict[str, list[dict[str, Any]]]
                         "quantity": rng.randint(1, 3) if sku == "dedicated_region" else 1,
                         "period_start": sub_start,
                         "period_end": sub_end,
-                        "status": addon_status,
+                        "status": "canceled" if (add_seq % 9 == 0) else "active",
                     }
                 )
 
-    # Add authentic human internal Slack discussions across all 6 channels (realistic enterprise noise floor)
-    human_slack_threads = [
-        ("#revops", "revops", f"{months[-4]}-04", "Quarter-end revenue schedule reconciled with NetSuite; zero variance on North America enterprise renewals."),
-        ("#revops", "revops", f"{months[-3]}-05", "Reminder: verify CRM ARR reflects net recurring seat revenue after discount whenever mid-cycle amendments close."),
-        ("#revops", "revops", f"{months[-2]}-04", "Month-end close for prior period completed — Finance locked the period in billing."),
-        ("#revops", "finance", f"{months[-2]}-09", "CFO approval queue SLA is under 4 business hours for Q3/Q4 escalations."),
-        ("#revops", "revops", f"{months[-1]}-03", "Completed seat audit across 12 mid-market annual renewals; flagged 2 drifted ARR records for routine cleanup."),
-        ("#tax-compliance", "finance", f"{months[-3]}-11", "HMRC MTD gateway maintenance completed cleanly; UK reverse-charge filings for Q2 accepted."),
-        ("#tax-compliance", "finance", f"{months[-2]}-12", "Completed monthly EU/UK VIES sweep — updated Bauer Precision GmbH and Keller & Finch Ltd. VAT certificates in archive."),
-        ("#tax-compliance", "finance", f"{months[-1]}-02", "NL Belastingdienst batch validation queue running 20 min behind peak hours; ping channel if a customer requires immediate manual check."),
-        ("#billing-incidents", "sre", f"{months[-3]}-15", "Postmortem closed for EU-west DB failover (inc_bg_02). All affected Q2 SLA credits have been issued and reconciled."),
-        ("#billing-incidents", "sre", f"{months[-2]}-06", "Metering ingestion worker v4.8 deployed with stricter idempotency dedupe for current cycle; keep an eye on older month disputes."),
-        ("#billing-incidents", "sre", f"{months[-1]}-04", "Staging/sandbox API traffic tagged billed=false during load testing in us-east; production billing unaffected."),
-        ("#sales-deals", "ae", f"{months[-3]}-19", "Closed 3-year expansion with Heartland Logistics Group (US) — standard 15% enterprise discount approved in CPQ."),
-        ("#sales-deals", "finance", f"{months[-2]}-14", "Friendly reminder to AEs: verbal discount promises in customer calls aren't binding unless executive leadership signs off."),
-        ("#sales-deals", "ae", f"{months[-1]}-05", "Q4 deal-desk freeze for custom net-60 payment terms starts Nov 15; standard net-30/45 unaffected."),
-        ("#finance-treasury", "finance", f"{months[-3]}-21", "SEPA instant settlement cutoff moved to 16:30 CET on Fridays; GBP CHAPS unchanged."),
-        ("#finance-treasury", "finance", f"{months[-2]}-18", "Wire matching batch ran cleanly today — flagged 3 delinquent accounts still waiting on AP remittance."),
-        ("#finance-treasury", "finance", f"{months[-1]}-06", "Updated daily FX reference rates from HSBC Treasury desk (EUR/GBP/CAD spot feeds live)."),
-        # Realistic #policy-updates feed (temporal, scoped, expired promos, operational notices — zero spoilers)
-        ("#policy-updates", "finance", f"{months[-5]}-03", "Q1 Policy Notice (2026-01-01): Annual Starter-to-Growth upgrade accelerator promo (22% off first year) effective through 2026-03-31 (EXPIRED)."),
-        ("#policy-updates", "finance", f"{months[-4]}-02", "APAC Regional Tax Memo: Effective 2026-04-01, Japan (JP) JCT 10% and Australia (AU) GST 10% reverse-charge rules apply strictly to APAC entities (JP/AU/SG)."),
-        ("#policy-updates", "revops", f"{months[-4]}-15", "SOC-2 Type II evidence audit window scheduled for Q3; ensure all voided draft invoices include clear audit reasons."),
-        ("#policy-updates", "finance", f"{months[-3]}-01", "Summer Q2/Q3 Promo Notice: 25% annual conversion discount for US/CA Growth upgrades effective 2026-06-01 through 2026-08-31 ONLY (EXPIRED as of 2026-09-01)."),
-        ("#policy-updates", "finance", f"{months[-3]}-14", "LATAM Wire Settlement Addendum: BRL/MXN FX wires carry a temporary $60 intermediary fee tolerance strictly for Brazil and Mexico legal entities."),
-        ("#policy-updates", "revops", f"{months[-2]}-01", "Quarterly Accounting Close Calendar: prior month ledgers lock on the 3rd business day of each month at 08:00 UTC."),
-        ("#policy-updates", "finance", f"{months[-2]}-11", "Draft Discussion (NOT APPROVED — superseded): Considered lowering Growth API overage tier-2 threshold to 400 blocks; rejected by CFO on 2026-09-12, standard 500/2,000 brackets remain in force."),
-        ("#policy-updates", "finance", f"{months[-1]}-01", "Q4 Bank Holiday Advisory: US Columbus Day / Canadian Thanksgiving SWIFT settlement may lag by 1 business day; verify value date on Treasury remittance notices."),
-    ]
-    for ch, grp, day, txt in human_slack_threads:
-        add_slack(ch, grp, day, txt)
+        sampled_meta.append(
+            {
+                "acc_id": acc_id,
+                "name": legal_name,
+                "country": country,
+                "tier": tier,
+                "seats": seats,
+                "vat_id": vat_id,
+                "email": email,
+                "contact_first": fn,
+                "inv": account_invoices[-1] if account_invoices else None,
+            }
+        )
 
-    # Seed 120 offline-authored unique Slack discussions across all 6 channels
-    for m in corpus.get("slack_messages", []):
-        m_idx = max(0, min(len(months) - 1, len(months) - 1 + int(m["month_offset"])))
+    # Sample 24 distinct multi-turn Slack threads (4 per channel without replacement from 180 corpus threads)
+    # Guarantees 0 repeated thread skeletons inside any episode and < 15% cross-episode overlap
+    threads_by_channel: dict[str, list[dict[str, Any]]] = {}
+    for tmpl in corpus.get("slack_threads", []):
+        threads_by_channel.setdefault(tmpl["channel"], []).append(tmpl)
+    sampled_threads: list[dict[str, Any]] = []
+    for ch in sorted(threads_by_channel):
+        pool = threads_by_channel[ch]
+        sampled_threads.extend(rng.sample(pool, min(4, len(pool))))
+    rng.shuffle(sampled_threads)
+    rng.shuffle(sampled_meta)
+    for thread_idx, (tmpl, meta) in enumerate(zip(sampled_threads, sampled_meta), start=1):
+        inv = meta["inv"]
+        inv_id = inv["invoice_id"] if inv else f"inv_bg_{thread_idx:03d}"
+        amt_str = format_cents(inv["total_cents"]) if inv else "$4,200.00"
+        m_off = rng.choice([-5, -4, -3, -2]) if tmpl["channel"] == "#policy-updates" else rng.choice([-4, -3, -2, -1, 0])
+        pm = months[len(months) - 1 + m_off]
+        pm_y, pm_m = int(pm[:4]), int(pm[5:7])
+        ev_day = _clamp_day(pm_y, pm_m, rng.randint(2, 24), anchor_dt)
+        ms_y, ms_m = _shift_month(pm_y, pm_m, 1)
+        ctx = {
+            "company": meta["name"],
+            "tier": meta["tier"],
+            "seats": meta["seats"],
+            "inv_id": inv_id,
+            "amt": amt_str,
+            "pm": pm,
+            "vat_id": meta["vat_id"] or f"{meta['country']}{rng.randint(100000000, 999999999)}",
+            "wire_ref": (inv.get("wire_reference") if inv else None)
+            or f"{_WIRE_TRACE_PREFIX[meta['country']]}-{rng.randint(100000, 999999)}",
+            "year": cur_y,
+            "prev_year": cur_y - 1,
+            "country": meta["country"],
+            "month_start": f"{ms_y:04d}-{ms_m:02d}-01",
+        }
+        turns = [(turn["staff_group"], turn["text"].format(**ctx)) for turn in tmpl["turns"]]
+        add_slack_thread(tmpl["channel"], ev_day, turns)
+
+    # Sample a small localized slice (~14 messages) from world_corpus.json['slack_messages'] (strictly <= anchor_dt)
+    corpus_slacks = list(corpus.get("slack_messages", []))
+    for m in rng.sample(corpus_slacks, min(14, len(corpus_slacks))):
+        max_m_idx = 3 if m["channel"] == "#policy-updates" else len(months) - 1
+        m_idx = max(0, min(max_m_idx, len(months) - 1 + int(m["month_offset"])))
         pm = months[m_idx]
-        iso_day = f"{pm}-{max(1, min(28, int(m['day']))):02d}"
-        add_slack(m["channel"], m["staff_group"], iso_day, m["text"])
+        iso_day = _clamp_day(int(pm[:4]), int(pm[5:7]), int(m["day"]), anchor_dt)
+        msg_txt = _localize_years(m["text"].format(year=cur_y, prev_year=cur_y - 1), cur_y)
+        add_slack(m["channel"], m["staff_group"], iso_day, msg_txt)
 
-    # Seed offline-authored unique resolved & open/pending/escalated ticket threads across background accounts
-    active_acct_indices = [
-        idx for idx, acct in enumerate(data["accounts"]) if acct["status"] != "churned"
-    ]
-    for t_idx, tmpl in enumerate(corpus.get("tickets", [])):
+    # Sample ~14 localized ticket threads from world_corpus.json['tickets'] (strictly <= anchor_dt)
+    active_acct_indices = [idx for idx, acct in enumerate(data["accounts"]) if acct["status"] not in ("churned", "suspended_fraud")]
+    corpus_tickets = list(corpus.get("tickets", []))
+    for t_idx, tmpl in enumerate(rng.sample(corpus_tickets, min(14, len(corpus_tickets)))):
         if not active_acct_indices:
             break
         acc_idx = active_acct_indices[(t_idx * 3 + 1) % len(active_acct_indices)]
-        bg_a = data["accounts"][acc_idx]
-        bg_c = data["contacts"][acc_idx]
-        contact_first = bg_c["name"].split()[0]
+        bg_a, bg_c = data["accounts"][acc_idx], data["contacts"][acc_idx]
         is_open_tkt = tmpl["status"] != "resolved"
-        ref_month = months[-1] if is_open_tkt else months[rng.randint(1, 4)]
-        ev_day = f"{ref_month}-{rng.randint(2, 14 if is_open_tkt else 24):02d}"
-        po_num = f"PO-{ref_month[:4]}-{2100 + t_idx * 37}"
+        ref_month = cur_month if is_open_tkt else months[rng.randint(1, 4)]
+        ev_day = (
+            (anchor_dt - timedelta(days=rng.randint(0, 5))).isoformat()
+            if is_open_tkt
+            else _clamp_day(int(ref_month[:4]), int(ref_month[5:7]), rng.randint(2, 24), anchor_dt)
+        )
         fmt_vars = {
             "company": bg_a["name"],
-            "contact_first": contact_first,
+            "contact_first": bg_c["name"].split()[0],
             "month": ref_month,
-            "po_num": po_num,
+            "po_num": f"PO-{ref_month[:4]}-{rng.randint(2100, 9890)}",
+            "year": cur_y,
+            "prev_year": cur_y - 1,
         }
-        subj = tmpl["subject"].format(**fmt_vars)
-        body = tmpl["customer_body"].format(**fmt_vars)
-        reply = tmpl["agent_reply"].format(**fmt_vars) if tmpl.get("agent_reply") else None
+        subj = _localize_years(tmpl["subject"].format(**fmt_vars), cur_y)
+        body = _localize_years(tmpl["customer_body"].format(**fmt_vars), cur_y)
+        reply = _localize_years(tmpl["agent_reply"].format(**fmt_vars), cur_y) if tmpl.get("agent_reply") else None
         add_ticket(
-            bg_a["account_id"],
-            bg_c["email"],
-            ev_day,
-            subj,
-            body,
-            reply,
-            tmpl.get("priority", "medium"),
-            tmpl.get("resolution_code"),
-            status=tmpl["status"],
-            queue=tmpl.get("queue", "billing_support"),
-            open_prefix=is_open_tkt,
+            bg_a["account_id"], bg_c["email"], ev_day, subj, body, reply,
+            tmpl.get("priority", "medium"), tmpl.get("resolution_code"),
+            status=tmpl["status"], queue=tmpl.get("queue", "billing_support"), open_prefix=is_open_tkt,
         )
 
-    # Seed routine open/pending background tickets on background accounts (noise floor for helpdesk_list_tickets)
-    bg_open_specs = [
-        (0, "open", "billing_support", "Question on upcoming Q4 renewal seat count", "Could you send a quote for adding 4 seats next quarter?"),
-        (3, "open", "billing_support", "Copy of paid invoice PDF for accounting", "Hi team, can you re-send our August PDF receipt for our external auditor?"),
-        (7, "pending_approval", "billing_support", "Multi-year Enterprise commitment discount review", "Waiting on VP Finance sign-off for our proposed 3-year renewal structure."),
-        (11, "open", "sales_ops", "Custom security addendum questionnaire", "Legal attached our annual vendor risk review form for completion."),
-        (14, "escalated", "collections", "Remittance advice pending AP approval", "Our AP department scheduled the overdue invoice for Friday's payment run."),
-        (19, "open", "billing_support", "Updating billing contact email address", "Please add ap-notices@example.com to future monthly invoice notifications."),
-    ]
-    for acc_idx, st, q_name, subj, body in bg_open_specs:
-        if acc_idx < len(data["accounts"]):
-            bg_a = data["accounts"][acc_idx]
-            bg_c = data["contacts"][acc_idx]
-            day = f"{months[-1]}-{min(14, 2 + acc_idx % 10):02d}"
+    # Seed 4 same-week open/pending background tickets without replacement so target tickets never stand out by sort rank
+    open_pool = [t for t in corpus.get("open_tickets", []) if t["status"] == "open"]
+    pend_pool = [t for t in corpus.get("open_tickets", []) if t["status"] == "pending_approval"]
+    chosen_open = rng.sample(open_pool, min(3, len(open_pool))) + rng.sample(pend_pool, min(1, len(pend_pool)))
+    rng.shuffle(chosen_open)
+    for offset_idx, tmpl in enumerate(chosen_open):
+        if offset_idx < len(active_acct_indices):
+            acc_idx = active_acct_indices[offset_idx]
+            bg_a, bg_c = data["accounts"][acc_idx], data["contacts"][acc_idx]
+            ev_day = (anchor_dt - timedelta(days=offset_idx)).isoformat()
+            fmt_vars = {
+                "company": bg_a["name"],
+                "contact_first": bg_c["name"].split()[0],
+                "month": cur_month,
+                "year": cur_y,
+            }
             add_ticket(
                 bg_a["account_id"],
                 bg_c["email"],
-                day,
-                subj,
-                body,
+                ev_day,
+                tmpl["subject"].format(**fmt_vars),
+                tmpl["customer_body"].format(**fmt_vars),
                 None,
-                "low",
+                tmpl.get("priority", "low"),
                 None,
-                status=st,
-                queue=q_name,
+                status=tmpl["status"],
+                queue=tmpl.get("queue", "billing_support"),
                 open_prefix=True,
             )
 
     return data
 
 
-def _get_thread_pool() -> _ThreadTemplatePool:
-    pool: _ThreadTemplatePool | None = getattr(_THREAD_CACHE, "pool", None)
-    if pool is None:
-        pool = _ThreadTemplatePool()
-        _THREAD_CACHE.pool = pool
-        with _ALL_POOLS_LOCK:
-            _ALL_TEMPLATE_POOLS.add(pool)
-    return pool
-
-
-def _get_template_conn(anchor_date: str, init_schema_fn: Any, load_fn: Any) -> sqlite3.Connection:
-    pool = _get_thread_pool()
-    conn = pool.conns.get(anchor_date)
-    if conn is None:
-        conn = sqlite3.connect(":memory:", check_same_thread=False)
-        init_schema_fn(conn)
-        load_fn(conn, _simulate_company_world(anchor_date), clear=False)
-        pool.conns[anchor_date] = conn
-    return conn
+def _evict_lru_if_full(cache: OrderedDict[str, sqlite3.Connection], max_size: int, meta: dict[str, Any] | None = None) -> None:
+    while len(cache) >= max_size:
+        old_key, old_conn = cache.popitem(last=False)
+        if meta is not None:
+            meta.pop(old_key, None)
+        try:
+            old_conn.close()
+        except Exception:
+            pass
 
 
 def clone_base_world(
@@ -951,32 +1018,72 @@ def clone_base_world(
     dest_conn: sqlite3.Connection,
     init_schema_fn: Any,
     load_fn: Any,
+    *,
+    world_seed: int = 2026_0501,
+    exclude_stems: frozenset[str] = frozenset(),
 ) -> None:
-    """Fast C-level in-memory SQLite backup of the simulated 6-month living company DB."""
-    src_conn = _get_template_conn(anchor_date, init_schema_fn, load_fn)
-    src_conn.backup(dest_conn)
+    """Fast thread-safe C-level in-memory SQLite backup of a seeded living company DB."""
+    pool = _TEMPLATE_POOL
+    excl_key = ",".join(sorted(exclude_stems))
+    base_key = f"{anchor_date}:{int(world_seed)}:{excl_key}"
+    with pool.lock:
+        src_conn = pool.conns.get(base_key)
+        if src_conn is not None:
+            pool.conns.move_to_end(base_key)
+            src_conn.backup(dest_conn)
+            return
+
+    built_conn = sqlite3.connect(":memory:", check_same_thread=False)
+    try:
+        built_conn.execute("PRAGMA foreign_keys = ON")
+        init_schema_fn(built_conn)
+        load_fn(
+            built_conn,
+            _simulate_company_world(anchor_date, world_seed=world_seed, exclude_stems=exclude_stems),
+            clear=False,
+        )
+    except Exception:
+        built_conn.close()
+        raise
+
+    with pool.lock:
+        existing = pool.conns.get(base_key)
+        if existing is not None:
+            built_conn.close()
+            pool.conns.move_to_end(base_key)
+            existing.backup(dest_conn)
+            return
+        _evict_lru_if_full(pool.conns, pool.max_base_worlds)
+        pool.conns[base_key] = built_conn
+        built_conn.backup(dest_conn)
 
 
 def clone_or_build_episode_template(
     cache_key: str,
     dest_conn: sqlite3.Connection,
     builder_fn: Any,
-    max_entries: int = 256,
+    max_entries: int = 128,
 ) -> Any:
-    """Clone a compiled per-episode SQLite template via C-level backup, building on first access."""
-    pool = _get_thread_pool()
-    src_conn = pool.episode_conns.get(cache_key)
-    if src_conn is None:
-        if len(pool.episode_conns) >= max_entries:
-            oldest_key = next(iter(pool.episode_conns))
-            old_conn = pool.episode_conns.pop(oldest_key)
-            pool.episode_meta.pop(oldest_key, None)
-            try:
-                old_conn.close()
-            except Exception:
-                pass
-        src_conn, meta = builder_fn()
-        pool.episode_conns[cache_key] = src_conn
+    """Thread-safe bounded LRU clone of a compiled per-episode SQLite template via C-level backup."""
+    pool = _TEMPLATE_POOL
+    limit = min(max_entries, pool.max_episodes)
+    with pool.lock:
+        src_conn = pool.episode_conns.get(cache_key)
+        if src_conn is not None:
+            pool.episode_conns.move_to_end(cache_key)
+            src_conn.backup(dest_conn)
+            return pool.episode_meta[cache_key]
+
+    built_conn, meta = builder_fn()
+    with pool.lock:
+        existing = pool.episode_conns.get(cache_key)
+        if existing is not None:
+            built_conn.close()
+            pool.episode_conns.move_to_end(cache_key)
+            existing.backup(dest_conn)
+            return pool.episode_meta[cache_key]
+        _evict_lru_if_full(pool.episode_conns, limit, pool.episode_meta)
+        pool.episode_conns[cache_key] = built_conn
         pool.episode_meta[cache_key] = meta
-    src_conn.backup(dest_conn)
-    return pool.episode_meta[cache_key]
+        built_conn.backup(dest_conn)
+        return meta

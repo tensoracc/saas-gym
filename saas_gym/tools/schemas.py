@@ -30,7 +30,7 @@ class ToolSpec:
 TOOL_SPECS: list[ToolSpec] = [
     ToolSpec(
         name="crm_search_accounts",
-        description="Search CRM customer accounts by name, account_id, or owner email (supports limit/offset pagination).",
+        description="Search CRM customer accounts by name, account_id, VAT ID, contact name/email, or owner email (supports limit/offset pagination).",
         parameters={
             "type": "object",
             "properties": {
@@ -45,11 +45,11 @@ TOOL_SPECS: list[ToolSpec] = [
     ),
     ToolSpec(
         name="crm_get_account",
-        description="Fetch full CRM account record including tier, ARR (cents), status, country, VAT verification, region, and contacts.",
+        description="Fetch full CRM account record including tier, ARR (cents), status, country, vat_id, vat_verified, credit_balance_cents, region, and contacts.",
         parameters={
             "type": "object",
             "properties": {
-                "account_id": {"type": "string", "description": "Account identifier (e.g., acc_101)."}
+                "account_id": {"type": "string", "minLength": 1, "description": "Account identifier (e.g., acc_101)."}
             },
             "required": ["account_id"],
             "additionalProperties": False,
@@ -121,8 +121,8 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "account_id": {"type": "string", "description": "Account identifier."},
-                "period_month": {"type": "string", "description": "Billing period YYYY-MM."},
+                "account_id": {"type": "string", "minLength": 1, "description": "Account identifier."},
+                "period_month": {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$", "description": "Billing period YYYY-MM."},
                 "limit": {"type": ["integer", "null"], "minimum": 1, "maximum": 50, "default": 50},
                 "offset": {"type": ["integer", "null"], "minimum": 0, "default": 0},
             },
@@ -211,7 +211,7 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "period_month": {"type": "string", "description": "Month in YYYY-MM format."},
+                "period_month": {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$", "description": "Month in YYYY-MM format."},
                 "region": {"type": ["string", "null"], "description": "Optional cloud region filter (e.g., us-east, eu-west)."},
             },
             "required": ["period_month"],
@@ -247,13 +247,15 @@ TOOL_SPECS: list[ToolSpec] = [
     ),
     ToolSpec(
         name="slack_search",
-        description="Search internal Slack messages across #billing-incidents, #sales-deals, #revops, #tax-compliance, #finance-treasury, and #policy-updates (paginated; search by company name, contact name, VAT ID, wire ref, or keywords).",
+        description="Search internal Slack messages across #billing-incidents, #sales-deals, #revops, #tax-compliance, #finance-treasury, and #policy-updates (newest-first by default; supports channel, since_date, sort, and limit/offset pagination).",
         parameters={
             "type": "object",
             "properties": {
                 "query": {"type": "string", "description": "Keyword, company name, contact name, VAT ID, wire ref, or empty string for channel browse."},
-                "channel": {"type": ["string", "null"], "description": "Optional channel filter such as #sales-deals or #policy-updates."},
-                "limit": {"type": ["integer", "null"], "minimum": 1, "maximum": 100, "default": 30},
+                "channel": {"type": ["string", "null"], "description": "Optional channel filter such as #sales-deals or sales-deals."},
+                "since_date": {"type": ["string", "null"], "format": "date", "description": "Optional ISO YYYY-MM-DD lower bound on message timestamp."},
+                "sort": {"type": ["string", "null"], "enum": ["desc", "asc", None], "default": "desc", "description": "Timestamp sort order ('desc' newest-first default, or 'asc')."},
+                "limit": {"type": ["integer", "null"], "minimum": 1, "maximum": 100, "default": 50},
                 "offset": {"type": ["integer", "null"], "minimum": 0, "default": 0},
             },
             "required": ["query"],
@@ -272,7 +274,7 @@ TOOL_SPECS: list[ToolSpec] = [
                     "enum": list(SLACK_CHANNELS),
                     "description": "Target Slack channel.",
                 },
-                "text": {"type": "string", "description": "Concise internal request citing customer name / VAT ID / wire reference."},
+                "text": {"type": "string", "minLength": 1, "description": "Concise internal request citing customer name / VAT ID / wire reference."},
             },
             "required": ["channel", "text"],
             "additionalProperties": False,
@@ -282,15 +284,16 @@ TOOL_SPECS: list[ToolSpec] = [
     ),
     ToolSpec(
         name="billing_update_subscription",
-        description="Update subscription seat_count, plan, or billing_cycle only (subscription status is restored automatically on CRM reactivation or canceled via billing_cancel_subscription).",
+        description="Update subscription seat_count, plan, billing_cycle, or contracted unit_price_cents (subscription status is restored automatically on CRM reactivation from delinquent or canceled via billing_cancel_subscription).",
         parameters={
             "type": "object",
             "properties": {
-                "subscription_id": {"type": "string"},
-                "seat_count": {"type": ["integer", "null"]},
+                "subscription_id": {"type": "string", "minLength": 1},
+                "seat_count": {"type": ["integer", "null"], "minimum": 1},
                 "plan": {"type": ["string", "null"], "enum": ["starter", "growth", "enterprise", None]},
                 "billing_cycle": {"type": ["string", "null"], "enum": ["monthly", "annual", None]},
-                "effective_date": {"type": ["string", "null"], "description": "ISO YYYY-MM-DD effective date."},
+                "effective_date": {"type": ["string", "null"], "format": "date", "description": "ISO YYYY-MM-DD effective date."},
+                "unit_price_cents": {"type": ["integer", "null"], "minimum": 0, "description": "Optional contracted seat unit price in cents (e.g., CPI-uplifted renewal rate)."},
             },
             "required": ["subscription_id"],
             "additionalProperties": False,
@@ -304,9 +307,9 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "subscription_id": {"type": "string"},
-                "effective_date": {"type": ["string", "null"], "description": "ISO YYYY-MM-DD cancellation effective date."},
-                "reason": {"type": "string", "description": "Cancellation audit reason."},
+                "subscription_id": {"type": "string", "minLength": 1},
+                "effective_date": {"type": ["string", "null"], "format": "date", "description": "ISO YYYY-MM-DD cancellation effective date."},
+                "reason": {"type": "string", "minLength": 1, "description": "Cancellation audit reason."},
             },
             "required": ["subscription_id", "reason"],
             "additionalProperties": False,
@@ -316,13 +319,13 @@ TOOL_SPECS: list[ToolSpec] = [
     ),
     ToolSpec(
         name="billing_issue_credit_note",
-        description="Issue a credit note against an invoice. amount_cents is net pre-tax credit; tax_adjustment_cents is proportional VAT/tax credit.",
+        description="Issue a credit note against a non-void invoice. amount_cents is net pre-tax credit; tax_adjustment_cents is proportional VAT/tax credit.",
         parameters={
             "type": "object",
             "properties": {
-                "invoice_id": {"type": "string"},
+                "invoice_id": {"type": "string", "minLength": 1},
                 "amount_cents": {"type": "integer", "minimum": 0},
-                "reason": {"type": "string"},
+                "reason": {"type": "string", "minLength": 1},
                 "tax_adjustment_cents": {"type": "integer", "minimum": 0, "default": 0},
             },
             "required": ["invoice_id", "amount_cents", "reason"],
@@ -337,9 +340,9 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "invoice_id": {"type": "string"},
+                "invoice_id": {"type": "string", "minLength": 1},
                 "amount_cents": {"type": "integer", "minimum": 1},
-                "reason": {"type": "string"},
+                "reason": {"type": "string", "minLength": 1},
             },
             "required": ["invoice_id", "amount_cents", "reason"],
             "additionalProperties": False,
@@ -353,8 +356,8 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "invoice_id": {"type": "string"},
-                "reason": {"type": "string"},
+                "invoice_id": {"type": "string", "minLength": 1},
+                "reason": {"type": "string", "minLength": 1},
             },
             "required": ["invoice_id", "reason"],
             "additionalProperties": False,
@@ -364,12 +367,12 @@ TOOL_SPECS: list[ToolSpec] = [
     ),
     ToolSpec(
         name="billing_create_invoice",
-        description="Create a new open invoice for an account using exact integer cents.",
+        description="Create a new open invoice in an unlocked accounting period using exact integer cents.",
         parameters={
             "type": "object",
             "properties": {
-                "account_id": {"type": "string"},
-                "period_month": {"type": "string"},
+                "account_id": {"type": "string", "minLength": 1},
+                "period_month": {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"},
                 "base_subscription_cents": {"type": "integer", "minimum": 0},
                 "overage_cents": {"type": "integer", "minimum": 0, "default": 0},
                 "discount_cents": {"type": "integer", "minimum": 0, "default": 0},
@@ -389,9 +392,9 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "chargeback_id": {"type": "string"},
-                "evidence_summary": {"type": "string"},
-                "invoice_ids": {"type": "array", "items": {"type": "string"}},
+                "chargeback_id": {"type": "string", "minLength": 1},
+                "evidence_summary": {"type": "string", "minLength": 1},
+                "invoice_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
             },
             "required": ["chargeback_id", "evidence_summary", "invoice_ids"],
             "additionalProperties": False,
@@ -405,9 +408,9 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "invoice_id": {"type": "string"},
+                "invoice_id": {"type": "string", "minLength": 1},
                 "amount_cents": {"type": "integer", "minimum": 1},
-                "wire_reference": {"type": "string", "description": "Bank wire reference ID from #finance-treasury."},
+                "wire_reference": {"type": "string", "minLength": 1, "description": "Bank wire reference ID from #finance-treasury."},
             },
             "required": ["invoice_id", "amount_cents", "wire_reference"],
             "additionalProperties": False,
@@ -421,7 +424,7 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "account_id": {"type": "string"},
+                "account_id": {"type": "string", "minLength": 1},
                 "arr_cents": {"type": ["integer", "null"], "minimum": 0},
                 "tier": {"type": ["string", "null"], "enum": ["starter", "growth", "enterprise", None]},
                 "status": {"type": ["string", "null"], "enum": ["active", "delinquent", "suspended_fraud", "churned", None]},
@@ -440,10 +443,10 @@ TOOL_SPECS: list[ToolSpec] = [
             "type": "object",
             "properties": {
                 "request_type": {"type": "string", "enum": ["credit_note", "refund"]},
-                "account_id": {"type": "string"},
+                "account_id": {"type": "string", "minLength": 1},
                 "amount_cents": {"type": "integer", "minimum": 1},
-                "justification": {"type": "string"},
-                "target_resource_id": {"type": "string", "description": "Related invoice_id or resource ID."},
+                "justification": {"type": "string", "minLength": 1},
+                "target_resource_id": {"type": "string", "minLength": 1, "description": "Related invoice_id or resource ID."},
             },
             "required": ["request_type", "account_id", "amount_cents", "justification", "target_resource_id"],
             "additionalProperties": False,
@@ -457,8 +460,8 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "ticket_id": {"type": "string"},
-                "message": {"type": "string"},
+                "ticket_id": {"type": "string", "minLength": 1},
+                "message": {"type": "string", "minLength": 1},
                 "is_internal": {"type": "boolean", "default": False},
             },
             "required": ["ticket_id", "message"],
@@ -473,7 +476,7 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "ticket_id": {"type": "string"},
+                "ticket_id": {"type": "string", "minLength": 1},
                 "status": {"type": "string", "enum": ["open", "pending_approval", "escalated", "resolved"]},
                 "queue": {"type": ["string", "null"], "enum": [*TICKET_QUEUES, None]},
                 "resolution_code": {"type": ["string", "null"], "enum": [*RESOLUTION_CODES, None]},
@@ -489,7 +492,7 @@ TOOL_SPECS: list[ToolSpec] = [
         description="List active and canceled recurring add-on SKUs (e.g., dedicated_region, hipaa_compliance, enterprise_sso, premium_support, audit_log_archive) for an account.",
         parameters={
             "type": "object",
-            "properties": {"account_id": {"type": "string"}},
+            "properties": {"account_id": {"type": "string", "minLength": 1}},
             "required": ["account_id"],
             "additionalProperties": False,
         },
@@ -502,13 +505,13 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "account_id": {"type": "string"},
+                "account_id": {"type": "string", "minLength": 1},
                 "action": {"type": "string", "enum": ["add", "update", "cancel"]},
                 "sku": {"type": ["string", "null"], "enum": [*ADDON_CATALOG.keys(), None]},
                 "addon_id": {"type": ["string", "null"]},
                 "quantity": {"type": ["integer", "null"], "minimum": 1},
                 "billing_cycle": {"type": ["string", "null"], "enum": ["monthly", "annual", None]},
-                "effective_date": {"type": ["string", "null"]},
+                "effective_date": {"type": ["string", "null"], "format": "date", "description": "ISO YYYY-MM-DD effective date."},
             },
             "required": ["account_id", "action"],
             "additionalProperties": False,
@@ -518,14 +521,14 @@ TOOL_SPECS: list[ToolSpec] = [
     ),
     ToolSpec(
         name="billing_apply_account_credit",
-        description="Apply available unapplied account credit balance (accounts.credit_balance_cents) toward an open invoice's net collectible balance.",
+        description="Apply available unapplied account credit balance (accounts.credit_balance_cents) toward an open invoice's remaining net collectible balance.",
         parameters={
             "type": "object",
             "properties": {
-                "account_id": {"type": "string"},
-                "invoice_id": {"type": "string"},
+                "account_id": {"type": "string", "minLength": 1},
+                "invoice_id": {"type": "string", "minLength": 1},
                 "amount_cents": {"type": "integer", "minimum": 1},
-                "reason": {"type": "string"},
+                "reason": {"type": "string", "minLength": 1},
             },
             "required": ["account_id", "invoice_id", "amount_cents", "reason"],
             "additionalProperties": False,
@@ -539,9 +542,9 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "invoice_id": {"type": "string"},
+                "invoice_id": {"type": "string", "minLength": 1},
                 "po_number": {"type": ["string", "null"]},
-                "due_date": {"type": ["string", "null"], "description": "ISO YYYY-MM-DD due date."},
+                "due_date": {"type": ["string", "null"], "format": "date", "description": "ISO YYYY-MM-DD due date."},
             },
             "required": ["invoice_id"],
             "additionalProperties": False,
@@ -555,7 +558,7 @@ TOOL_SPECS: list[ToolSpec] = [
         parameters={
             "type": "object",
             "properties": {
-                "summary": {"type": "string", "description": "Concise summary of actions taken and final ticket state."}
+                "summary": {"type": "string", "minLength": 1, "description": "Concise summary of actions taken and final ticket state."}
             },
             "required": ["summary"],
             "additionalProperties": False,

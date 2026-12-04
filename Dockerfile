@@ -9,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY pyproject.toml README.md LICENSE openenv.yaml ./
 COPY saas_gym ./saas_gym
 COPY eval ./eval
-COPY data ./data
+COPY data/eval_gold.jsonl ./data/eval_gold.jsonl
 
 RUN pip install --no-cache-dir ".[openenv]"
 

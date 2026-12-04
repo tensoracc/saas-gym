@@ -37,7 +37,7 @@
       "staff_group": "revops",
       "month_offset": -5,
       "day": 2,
-      "text": "[EXPIRED] Reminder: the Q1 2026 Multi-Year Fast-Start promo expired on 2026-03-31 — please archive old quote templates and do not reference it on new proposals."
+      "text": "[EXPIRED] Reminder: the Q1 {prev_year} Multi-Year Fast-Start promo expired on {prev_year}-03-31 — please archive old quote templates and do not reference it on new proposals."
     },
     {
       "channel": "#tax-compliance",
@@ -324,7 +324,7 @@
       "staff_group": "revops",
       "month_offset": -3,
       "day": 1,
-      "text": "[EXPIRED] Q2 2026 Mid-Market Migration Credit program officially ended 2026-06-30 — any unsubmitted drafts are void and cannot be reopened."
+      "text": "[EXPIRED] Q2 {prev_year} Mid-Market Migration Credit program officially ended {prev_year}-06-30 — any unsubmitted drafts are void and cannot be reopened."
     },
     {
       "channel": "#tax-compliance",
@@ -744,7 +744,7 @@
       "staff_group": "revops",
       "month_offset": 0,
       "day": 2,
-      "text": "[EXPIRED] Note for new hires: the Spring 2026 Starter Bundle waiver (EXPIRED 2026-05-15) is retired — check the current ops handbook for active workflow steps."
+      "text": "[EXPIRED] Note for new hires: the Spring {prev_year} Starter Bundle waiver (EXPIRED {prev_year}-05-15) is retired — check the current ops handbook for active workflow steps."
     },
     {
       "channel": "#revops",
@@ -871,6 +871,2564 @@
       "month_offset": 0,
       "day": 25,
       "text": "fyi Granite State Energy sent over an updated New Hampshire entity certificate; saved in the audit folder"
+    }
+  ],
+  "slack_threads": [
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "quick check on {company} — did their {tier} renewal for {seats} seats sync cleanly into NetSuite?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "yep, {inv_id} for {amt} posted with zero variance and CRM ARR matches the signed order."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "flagging {company}'s billing contact bounced on the {pm} PDF send — anyone have their new AP alias?"
+        },
+        {
+          "staff_group": "ae",
+          "text": "updated it in SFDC just now, their controller switched to an ap@ alias last week and I re-sent {inv_id}."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "can someone eyeball the CPQ quote for {company}? effective date should be {month_start} on {tier}."
+        },
+        {
+          "staff_group": "revops",
+          "text": "looking now — start date was still defaulting to last month, flipped it to {month_start} for {seats} seats."
+        },
+        {
+          "staff_group": "ae",
+          "text": "clutch, appreciate the quick fix before I send via DocuSign."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "doing {pm} close recon: is {company}'s {amt} invoice {inv_id} tied to a closed-won opp in CRM?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "confirmed, opp is Closed-Won with the countersigned PDF attached in the deal folder."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "fyi {company} asked us to include their updated PO number on {inv_id} before their Friday check run."
+        },
+        {
+          "staff_group": "finance",
+          "text": "added the PO to the NetSuite header and re-dispatched the PDF to their AP inbox."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "just synced with {company}'s procurement lead — they confirmed {seats} active seats for the {year} term."
+        },
+        {
+          "staff_group": "revops",
+          "text": "nice, locking {seats} on the {tier} renewal schedule so {inv_id} generates cleanly on {month_start}."
+        },
+        {
+          "staff_group": "ae",
+          "text": "sounds good, let me know if finance needs anything else on that one."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "tidied up two duplicate contact records on {company} in SFDC so renewal notices only hit their primary buyer."
+        },
+        {
+          "staff_group": "ae",
+          "text": "ty! noticed they were getting double-cc'd earlier this week."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "pinging on {company} — did the signed {year} order form make it into the contract repository?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "all filed under their {country} account record and synced to the {tier} entitlement table."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "checking ARR waterfall for {pm}: should {company}'s move to {seats} seats be logged as expansion or flat renewal?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "expansion — they added headcount above their {prev_year} baseline while staying on {tier}."
+        },
+        {
+          "staff_group": "finance",
+          "text": "got it, tagging the delta as expansion ARR in the {pm} workbook."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "heads up, pushed a territory owner update on {company} so AE credit lines up with the {year} comp plan."
+        },
+        {
+          "staff_group": "ae",
+          "text": "checked my pipeline view and the split looks spot-on now, thanks."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "before EOD, could we resend {inv_id} ({amt}) to {company}'s new finance director? she never got the {pm} copy."
+        },
+        {
+          "staff_group": "revops",
+          "text": "resent from NetSuite and cc'd you on the delivery receipt."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "weird one in CPQ: {company}'s {prev_year} legacy discount code was still lingering on their draft renewal."
+        },
+        {
+          "staff_group": "ae",
+          "text": "oh good catch, they agreed to standard {year} {tier} catalog pricing on Tuesday's call."
+        },
+        {
+          "staff_group": "revops",
+          "text": "stripped the expired promo line and refreshed {amt} on the quote."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "anyone know if {company} pays via ACH or wire for {inv_id}? remittance field in CRM is blank."
+        },
+        {
+          "staff_group": "revops",
+          "text": "they switched to wire in {prev_year} — pulled {wire_ref} from treasury logs and backfilled the CRM field."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "closed out {company}'s {tier} renewal at {amt} for {seats} seats — moving opp to Closed-Won now."
+        },
+        {
+          "staff_group": "revops",
+          "text": "awesome, NetSuite picked up the booking and queued {inv_id} for {month_start}."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "cross-checked Stripe entitlements against SFDC for {company} — {tier} flag and {seats} seat cap match 1:1."
+        },
+        {
+          "staff_group": "sre",
+          "text": "matches what we see in the prod tenant config too."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "hey revops, {company} wants their parent holding entity listed on {inv_id} instead of the {country} branch."
+        },
+        {
+          "staff_group": "revops",
+          "text": "swapped the bill-to legal entity in NetSuite and linked the subsidiary under the parent CRM account."
+        },
+        {
+          "staff_group": "finance",
+          "text": "verified the regenerated PDF shows the parent entity and {amt} balance."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "annual hygiene check: {company}'s auto-renew notice for {month_start} went out 45 days ahead and didn't bounce."
+        },
+        {
+          "staff_group": "ae",
+          "text": "perfect, their VP Ops already acknowledged it on our QBR."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "sanity check on {company}'s {pm} ledger — is that {amt} credit memo already applied to {inv_id}?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "yep, netted out cleanly in NetSuite before the statement emailed."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "question on {company}: they're onboarding through Coupa and asked for our vendor ID on the {tier} order form."
+        },
+        {
+          "staff_group": "revops",
+          "text": "dropped our Coupa supplier ID into the order form notes and saved the PDF in the opp."
+        },
+        {
+          "staff_group": "ae",
+          "text": "sent over to their buyer, should have the PO back tomorrow."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "synced {company}'s {prev_year} multi-year schedule into the {year} billing calendar so {month_start} fires on time."
+        },
+        {
+          "staff_group": "finance",
+          "text": "confirmed it shows up in next month's scheduled invoice forecast at {amt}."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "wrapped the QBR with {company} — zero seat changes needed, holding steady at {seats} on {tier}."
+        },
+        {
+          "staff_group": "revops",
+          "text": "noted on the account health log and marked the {pm} renewal check complete."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "cleaned up the stale trial-to-paid tag on {company}'s CRM record so they don't hit nurture sequences."
+        },
+        {
+          "staff_group": "ae",
+          "text": "appreciate it, they've been live on {tier} since {prev_year}."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "small discrepancy check: {company}'s billing cadence says monthly in CRM but {inv_id} billed {amt} annual."
+        },
+        {
+          "staff_group": "revops",
+          "text": "CRM field was stale from {prev_year} — updated it to annual to match the signed {year} contract."
+        },
+        {
+          "staff_group": "finance",
+          "text": "all clear on our end, close checklist item resolved."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "partner team asked if {company}'s {tier} expansion opp has the referral source tagged properly."
+        },
+        {
+          "staff_group": "revops",
+          "text": "checked CPQ and added the partner attribution ID before month-end lock."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "verified {company}'s {country} subsidiary billing email in NetSuite matches the signed W-9 contact."
+        },
+        {
+          "staff_group": "finance",
+          "text": "nice, both systems are in sync ahead of {month_start}."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "need a quick approval log check on {company} — did VP Sales sign off on the {amt} custom {tier} bundle?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "yep, Slack approval screenshot and timestamp are attached right on the CPQ quote."
+        },
+        {
+          "staff_group": "ae",
+          "text": "awesome, moving to signature stage."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "rolled {company}'s renewal opp close date to {month_start} per their procurement timeline — forecast updated."
+        },
+        {
+          "staff_group": "ae",
+          "text": "thanks for keeping pipeline hygiene clean, paperwork is in legal redlines."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "archived {company}'s remittance PDF for {wire_ref} next to {inv_id} in the NetSuite attachments tab."
+        },
+        {
+          "staff_group": "revops",
+          "text": "saw it come through — marked the {pm} collection follow-up closed."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "double-checked {company}'s {seats} seat allocation in the admin console after their domain merge — zero orphaned users."
+        },
+        {
+          "staff_group": "sre",
+          "text": "confirmed SSO group sync mapped all {seats} users cleanly."
+        }
+      ]
+    },
+    {
+      "channel": "#revops",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "wrapping up EOM admin: is anything still open on {company}'s {pm} booking?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "all green — contract filed, {inv_id} synced for {amt}, and billing contact verified."
+        },
+        {
+          "staff_group": "ae",
+          "text": "music to my ears, thanks team."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "pulled {company}'s {prev_year} VAT archive folder for the auditors — {vat_id} cert and {inv_id} PDF are both intact."
+        },
+        {
+          "staff_group": "revops",
+          "text": "nice, linked that archive path to their CRM compliance tab too."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "freshly signed {year} W-9 from {company} just landed in my inbox — where should I drop it?"
+        },
+        {
+          "staff_group": "finance",
+          "text": "upload straight to the compliance vault under {company} and I'll clear the vendor hold."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "prepping the {pm} EU EC Sales List — confirming {company} ({country}) has {vat_id} active on file?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "checked their billing profile, {vat_id} is validated and stamped on {inv_id}."
+        },
+        {
+          "staff_group": "finance",
+          "text": "great, adding {amt} under {vat_id} in the quarterly ESL schedule."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "historical lookup request: auditors asked for {company}'s {prev_year} state exemption cert ahead of Friday."
+        },
+        {
+          "staff_group": "finance",
+          "text": "grabbed the signed {prev_year} exemption PDF from cold storage and dropped it in the audit room."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "filed {company}'s renewed W-8BEN-E for their {country} parent entity — valid through {year}."
+        },
+        {
+          "staff_group": "ae",
+          "text": "awesome, letting their tax team know zero withholding applies on {inv_id}."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "{company}'s AP desk asked if {inv_id} ({amt}) includes standard {country} reverse-charge wording."
+        },
+        {
+          "staff_group": "finance",
+          "text": "pulled the PDF — yes, reverse-charge clause and {vat_id} are both printed in the footer."
+        },
+        {
+          "staff_group": "ae",
+          "text": "sent them a highlighted screenshot, they're releasing payment today."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "reconciled {company}'s {prev_year} Q4 VAT ledger entry ({amt}) against our filed return — zero variance."
+        },
+        {
+          "staff_group": "revops",
+          "text": "solid, marking the historical tie-out row green."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "updated {company}'s billing profile in NetSuite with their {country} GST registration {vat_id} for {month_start}."
+        },
+        {
+          "staff_group": "finance",
+          "text": "confirmed Avalara picked up the updated tax ID cleanly."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "reviewing {company}'s tax-exempt status before {month_start} billing runs — did their {year} cert renew?"
+        },
+        {
+          "staff_group": "ae",
+          "text": "yep, controller emailed the {year} renewal yesterday; forwarding to the tax inbox now."
+        },
+        {
+          "staff_group": "finance",
+          "text": "received and logged in Avalara, {company} stays tax-exempt on {tier}."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "saved the stamped paid tax receipt for {company} ({inv_id}, {amt}) for their {country} statutory filing."
+        },
+        {
+          "staff_group": "ae",
+          "text": "thanks, forwarded the receipt link to their finance lead."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "noticed {company} shifted billing addresses within {country} — verified {vat_id} still maps to the same legal entity."
+        },
+        {
+          "staff_group": "finance",
+          "text": "checked the registry doc in our {prev_year} binder, same registration number."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "auditors pulled {company} as a {prev_year} sample — anyone recall if {inv_id} had a credit memo tax adjustment?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "checked NetSuite history: yes, we issued a partial tax credit in {prev_year} after their cert arrived."
+        },
+        {
+          "staff_group": "finance",
+          "text": "found the credit memo PDF and bundled it with {inv_id} for the PBC list."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "sent our signed {year} W-9 and bank letter to {company}'s procurement portal for vendor re-verification."
+        },
+        {
+          "staff_group": "finance",
+          "text": "logged the submission date on {company}'s compliance tracker."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "auditing {country} digital services tax archive for {company} ({pm}) — {amt} categorized properly under B2B."
+        },
+        {
+          "staff_group": "revops",
+          "text": "confirmed their {tier} SKU tax code matches the B2B SaaS mapping."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "imported {company}'s historical {prev_year} withholding forms into the new vault so nothing sits in personal Drive."
+        },
+        {
+          "staff_group": "finance",
+          "text": "verified all three PDFs are indexed under {company}."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "ESL formatting check on {company}: does {vat_id} carry the {country} prefix cleanly in the export CSV?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "looked at the staging export — yes, {vat_id} formats without spaces or stray hyphens."
+        },
+        {
+          "staff_group": "finance",
+          "text": "perfect, ready to upload with the {pm} batch."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "confirmed {company}'s {country} subsidiary is excluded from domestic sales tax under their {year} resale certificate."
+        },
+        {
+          "staff_group": "ae",
+          "text": "good to know before I send out their {seats}-seat expansion quote."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "{company}'s tax director confirmed their W-8BEN-E entity name matches our {year} MSA exactly."
+        },
+        {
+          "staff_group": "finance",
+          "text": "great, no redlines needed on the compliance packet."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "sorting through {prev_year} compliance tickets — is {company}'s {vat_id} audit check marked closed?"
+        },
+        {
+          "staff_group": "finance",
+          "text": "yep, wrapped in {prev_year} once their {country} accountant sent the signed declaration."
+        },
+        {
+          "staff_group": "revops",
+          "text": "closing out the legacy tracker row now."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "tied out {company}'s {pm} tax line on {inv_id} ({amt}) against the NetSuite VAT report — exact penny match."
+        },
+        {
+          "staff_group": "revops",
+          "text": "love a clean close, thanks for verifying."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "uploaded {company}'s {prev_year} annual tax-exemption summary sheet to the external audit portal."
+        },
+        {
+          "staff_group": "ae",
+          "text": "noted on the account slack channel in case their CFO asks."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "pushed {vat_id} from CRM to Stripe Tax for {company} ahead of their {month_start} {tier} renewal."
+        },
+        {
+          "staff_group": "sre",
+          "text": "confirmed the customer tax-ID webhook updated Stripe cleanly."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "ping from {company}'s controller — they asked for an itemized {pm} tax receipt showing {amt} broken out by jurisdiction."
+        },
+        {
+          "staff_group": "finance",
+          "text": "generated the itemized PDF from NetSuite with {vat_id} and the {country} breakdown."
+        },
+        {
+          "staff_group": "ae",
+          "text": "sent it along to their controller, appreciate the fast turnaround."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "checked {company}'s APAC GST archive entry ({country}) — {prev_year} and {year} invoices are both properly zero-rated."
+        },
+        {
+          "staff_group": "revops",
+          "text": "verified their {tier} contract entity matches the archived GST cert."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "reminder logged: {company}'s state exemption cert rolls into {year} automatically under their multi-year blanket form."
+        },
+        {
+          "staff_group": "revops",
+          "text": "sweet, no outreach needed before {month_start}."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "got the signed {prev_year} statutory confirmation letter back from {company}'s external auditors."
+        },
+        {
+          "staff_group": "finance",
+          "text": "saved it alongside {inv_id} in the {prev_year} audit archive."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "looking at {company}'s {country} B2B filing — did {inv_id} issue under their HQ entity or regional branch?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "HQ entity with {vat_id} on the billing header, matching their {year} order form."
+        },
+        {
+          "staff_group": "finance",
+          "text": "all aligned, keeping it in the main {country} EC Sales List schedule."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "validated Avalara SKU tax mapping for {company}'s {tier} add-on before {month_start} invoicing."
+        },
+        {
+          "staff_group": "finance",
+          "text": "tested a dry-run preview on {amt} and tax came back at the exact statutory rate."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "completed the {pm} pre-close tax recon for {company} — {inv_id} ({amt}) matches the VAT subledger."
+        },
+        {
+          "staff_group": "revops",
+          "text": "checked off on our EOM close board."
+        }
+      ]
+    },
+    {
+      "channel": "#tax-compliance",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "last check before I reply to {company}: is their {year} W-9 / exemption packet 100% cleared in vault?"
+        },
+        {
+          "staff_group": "finance",
+          "text": "yep, both docs verified and stamped green for {company} ({country})."
+        },
+        {
+          "staff_group": "ae",
+          "text": "awesome, sending them the all-clear email now."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "ran the {pm} metering batch audit for {company} ({seats} seats) — zero duplicate usage events found."
+        },
+        {
+          "staff_group": "revops",
+          "text": "ty, closing out the routine reconciliation check on {inv_id}."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "resolved a brief Stripe webhook retry blip on {company}'s {inv_id} ({amt}) — event replayed and settled cleanly."
+        },
+        {
+          "staff_group": "finance",
+          "text": "confirmed {inv_id} flipped to Paid in NetSuite and matches bank feed."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "pdf worker timed out rendering {company}'s {inv_id} earlier, looks like an unescaped character in their {country} address."
+        },
+        {
+          "staff_group": "sre",
+          "text": "escaped the address string and cleared the queue — {inv_id} rendered in 200ms."
+        },
+        {
+          "staff_group": "revops",
+          "text": "confirmed the PDF opened cleanly and re-sent to {company}."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "Stripe tax-calc latency spiked for ~90s this morning and is back to normal; {company}'s {tier} quote calculated cleanly."
+        },
+        {
+          "staff_group": "ae",
+          "text": "checked their portal session and {amt} came through with the right tax line."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "tore down {company}'s {prev_year} staging billing tenant during scheduled sandbox cleanup — zero prod impact."
+        },
+        {
+          "staff_group": "revops",
+          "text": "ack, removed the sandbox link from our internal test sheet."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "saw two webhook timestamps on {company}'s {pm} payment ({amt}) in logs — did it double-charge?"
+        },
+        {
+          "staff_group": "sre",
+          "text": "nope, idempotency guard dropped the retry at the edge; only one charge hit Stripe for {inv_id}."
+        },
+        {
+          "staff_group": "finance",
+          "text": "verified on the Stripe dashboard too, ledger is 100% clean."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "replayed 1 dead-letter queue event for {company} after a transient 502 on the tax engine — {inv_id} finalized normally."
+        },
+        {
+          "staff_group": "finance",
+          "text": "seeing {amt} posted in NetSuite now, thanks."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "metering batch audit on {company}'s {pm} overage for {tier} — cron tallied {seats} active seats with zero double-counting."
+        },
+        {
+          "staff_group": "sre",
+          "text": "matches our Kafka consumer offset logs for {company}."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "cleared a stuck draft lock on {company}'s mid-cycle {tier} upgrade after a brief gateway timeout."
+        },
+        {
+          "staff_group": "ae",
+          "text": "awesome, can I regenerate the {amt} amendment for {month_start} now?"
+        },
+        {
+          "staff_group": "sre",
+          "text": "yep, lock is gone and the draft endpoint is green."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "scheduled {month_start} invoice-gen batch wrapped 10 mins early; {company}'s {inv_id} queued without errors."
+        },
+        {
+          "staff_group": "finance",
+          "text": "verified {amt} landed in the morning AR batch."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "bank-feed parser hiccupped on {company}'s trace {wire_ref} overnight — cleared after the morning retry."
+        },
+        {
+          "staff_group": "sre",
+          "text": "pushed a guard for multi-space memo lines so {wire_ref} patterns parse cleanly going forward."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "customer at {company} got a transient 404 downloading {inv_id} from the billing portal."
+        },
+        {
+          "staff_group": "sre",
+          "text": "purged the stale CDN cache entry for that PDF key and verified a 200 response."
+        },
+        {
+          "staff_group": "ae",
+          "text": "they just grabbed the {amt} PDF fine, appreciate the quick save."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "inspected the {prev_year} legacy metering archive before dropping old partitions — {company}'s historical {inv_id} records are intact."
+        },
+        {
+          "staff_group": "finance",
+          "text": "pulled their {prev_year} summary to confirm, loads fine."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "nightly worker recycle cleared a memory spike on the PDF renderer; {company}'s {pm} batch finished cleanly."
+        },
+        {
+          "staff_group": "revops",
+          "text": "saw all {company} receipts go out on schedule."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "dry-run of Friday's dunning job confirmed {company} ({inv_id}) is properly excluded while their wire {wire_ref} clears."
+        },
+        {
+          "staff_group": "finance",
+          "text": "good catch checking ahead, zero spurious reminders queued."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "transient rate-limit tripped on the usage exporter while building {company}'s {pm} CSV."
+        },
+        {
+          "staff_group": "revops",
+          "text": "did the retry job finish exporting all {seats} seat rows?"
+        },
+        {
+          "staff_group": "sre",
+          "text": "yep, backoff kicked in and the complete CSV landed in S3 two minutes later."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "tax-engine fallback cache handled a 2-minute upstream blip cleanly during {company}'s {tier} renewal calc."
+        },
+        {
+          "staff_group": "finance",
+          "text": "confirmed the final tax line on {inv_id} matches Avalara's live rate."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "settled a 1-cent proration rounding diff on {company}'s {seats}-seat change — job auto-adjusted to match {amt}."
+        },
+        {
+          "staff_group": "sre",
+          "text": "deployed the half-up rounding fix in {prev_year}, glad to see it holding steady."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "NetSuite sync queue lagged ~8 minutes after the {pm} close batch; {company}'s {inv_id} is still in transit."
+        },
+        {
+          "staff_group": "sre",
+          "text": "scaled up a temporary worker and drained the backlog — {inv_id} synced now."
+        },
+        {
+          "staff_group": "revops",
+          "text": "confirmed {amt} shows Posted in NetSuite."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "rotated webhook signing secrets on {company}'s sandbox workspace and verified test events pass validation."
+        },
+        {
+          "staff_group": "ae",
+          "text": "their engineering lead confirmed staging callbacks are green."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "unblocked a delayed email-dispatch job for {company} after their MX server briefly throttled inbound mail."
+        },
+        {
+          "staff_group": "revops",
+          "text": "delivery logs now show 250 OK for {inv_id}."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "post-batch sanity audit on {company}'s {pm} wire {wire_ref} ({amt}): single ledger entry, zero duplicate postings."
+        },
+        {
+          "staff_group": "sre",
+          "text": "confirmed the settlement consumer processed it once."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "caught a minor UTF-8 encoding quirk on {company}'s {country} invoice footer during QA replay."
+        },
+        {
+          "staff_group": "revops",
+          "text": "does {inv_id} need a PDF regenerate?"
+        },
+        {
+          "staff_group": "sre",
+          "text": "already regenerated cleanly and verified the {country} characters render properly."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "card-updater webhook lag from earlier this morning cleared; {company}'s refreshed corporate card is active for {month_start}."
+        },
+        {
+          "staff_group": "finance",
+          "text": "checked Stripe — default payment method updated with zero failed retries."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "spot-checked the {month_start} billing-cron backfill to make sure it didn't double-bill {company}'s {tier} add-on."
+        },
+        {
+          "staff_group": "sre",
+          "text": "all clear, backfill skipped accounts that already had {inv_id} finalized."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "{company} flagged a weird spike on their staging usage chart — turned out to be a load test in their sandbox."
+        },
+        {
+          "staff_group": "sre",
+          "text": "confirmed sandbox telemetry is isolated from prod metering, so {inv_id} ({amt}) wasn't touched."
+        },
+        {
+          "staff_group": "ae",
+          "text": "passed that along to their dev lead, all good."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "rolled back a noisy alert rule on the metering queue after {company}'s normal {seats}-seat batch tripped a low threshold."
+        },
+        {
+          "staff_group": "revops",
+          "text": "ty, alert channel is nice and quiet now."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "payout recon for {company} ({amt}) after the brief Stripe API timeout — settlement matches to the cent."
+        },
+        {
+          "staff_group": "sre",
+          "text": "nice, closing out the incident ticket as resolved."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "DB index maintenance finished cleanly on the invoice archive; {company}'s {prev_year} and {year} statements load sub-100ms."
+        },
+        {
+          "staff_group": "revops",
+          "text": "tested {inv_id} in the admin UI, super snappy."
+        }
+      ]
+    },
+    {
+      "channel": "#billing-incidents",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "post-deploy health check: {company}'s {tier} metering pipeline is green with zero dropped or duplicate events."
+        },
+        {
+          "staff_group": "finance",
+          "text": "confirmed {pm} usage totals match {inv_id} ({amt}) cleanly."
+        },
+        {
+          "staff_group": "sre",
+          "text": "great, marking the deploy verification thread resolved."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "DocuSign just came back countersigned from {company} on their {tier} renewal ({seats} seats) — standard catalog order form, no redlines."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Nice, grabbed the executed PDF and flipped {company}'s renewal opp to Closed-Won. Billing schedule starts {month_start}."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Procurement over at {company} won't release their PO until they get our current {year} SOC-2 Type II report and bridge letter."
+        },
+        {
+          "staff_group": "sre",
+          "text": "Just approved their trust portal request — automated NDA link went out to their security contact so they can pull the {year} packet."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Can someone drop the CPQ quote link for {company}'s {tier} expansion? Adding {seats} seats effective {month_start} at standard list."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Sent to your DMs and pinned on the opp record. Catalog rate locked in, ready to send whenever their VP signs off."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Saw {company}'s order form hit the deal desk queue — missing their billing AP email on page two."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Good catch, just updated the primary AP contact on the Salesforce account and re-uploaded the clean page."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "{company} is onboarding us as a new vendor in {country} and needs a freshly signed {year} tax residency / W-9 or W-8 cert for their AP portal."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Emailed the signed {year} tax packet to your thread with {company}'s buyer — let me know if their portal kicks back anything."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Need an archived copy of {company}'s {prev_year} multi-year MSA from deal desk before we draft their {pm} add-on schedule."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Dropped the {prev_year} executed PDF in the account Drive folder and linked it on the renewal opp."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Quick sanity check on {company}'s {tier} renewal quote ({amt}): their procurement team asked for Net-30 wire instructions on the order form footer."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Standard Net-30 catalog terms are fine for {company} — attached the current USD beneficiary sheet so you can paste it in."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Heads up, {company}'s {tier} renewal quote for {seats} seats is still sitting in Draft — did they confirm {month_start} as the start date?"
+        },
+        {
+          "staff_group": "ae",
+          "text": "Yep, their IT director confirmed {month_start} over email this morning. Moving it to Pending Signature now."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "{company} is adding enterprise_sso to their {tier} workspace this week — can infra verify their Okta tenant metadata once the order form clears?"
+        },
+        {
+          "staff_group": "sre",
+          "text": "Sure thing, ping the provisioning ticket once RevOps marks {inv_id} active and we'll test SAML assertion with their admin."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Legal just cleared the standard DPA exhibit for {company} ({country}) with zero fallback edits."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Awesome, marked the legal gate green in CPQ so {company}'s {seats}-seat order form can go out today."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Archiving {company}'s {prev_year} legacy order form — they're migrating cleanly onto the {year} standard {tier} catalog contract."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Logged in NetSuite; {prev_year} deferred schedule closes out cleanly ahead of {month_start}."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Buyer at {company} asked us to add their internal PO reference onto the {pm} renewal invoice ({inv_id}) before their Friday check run."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Updated the PO field on {inv_id} and re-queued the PDF to their AP inbox."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Infosec lead at {company} sent over a 40-row vendor security spreadsheet — mostly asking about encryption at rest and audit log retention."
+        },
+        {
+          "staff_group": "sre",
+          "text": "We already have standard answers in the {year} CAIQ export; uploaded it to the deal room for you to share with {company}."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Just wrapped the QBR with {company} — they want to provision audit_log_archive alongside their {seats} {tier} seats starting {month_start}."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Added the audit_log_archive SKU at standard catalog pricing on the {pm} amendment and routed for e-sign."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Before I push {company}'s {tier} renewal ({amt}) to billing, can you confirm whether their {country} tax registration ID {vat_id} belongs on the header?"
+        },
+        {
+          "staff_group": "ae",
+          "text": "Confirmed — their controller sent {vat_id} yesterday and wants it printed right under the legal entity name."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "{company}'s procurement portal rejected our onboarding form because they need a current-year voided check / bank verification letter."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Pulled the signed {year} bank letter from treasury drive and sent it over to {company}'s vendor ops contact."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "We're co-terming a regional division for {company} onto their existing {tier} subscription ({seats} total seats) at standard catalog rates."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Built the co-term amendment aligned to {month_start} and verified the seat math in CPQ."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Deal desk cleaned up the duplicate opp on {company} — use the {year} renewal record tied to {inv_id} going forward."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Got it, repointed my call notes and email logs to the active {year} opp."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Clinical ops team at {company} is ready to sign for hipaa_compliance — is the standard BAA countersign flow ready?"
+        },
+        {
+          "staff_group": "sre",
+          "text": "Yep, standard BAA template is linked in DocuSign; once {company} signs, compliance flags flip on automatically."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Any blocker on {company}'s {tier} renewal? Their CFO already signed the {amt} order form and sent it back."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Zero blockers — just matched the signed PDF to the opp and kicked off {inv_id} generation."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Cleared the credit check on {company} ({country}) for their {seats}-seat {tier} order; good to issue standard Net terms."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Thanks! Sending the {pm} order form out for signature right after this call."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Hey team, {company} wants to add dedicated_region to their {tier} contract before {month_start} — any special approval needed for standard catalog?"
+        },
+        {
+          "staff_group": "revops",
+          "text": "Standard catalog add-ons don't need deal desk exception; just make sure their {country} entity matches the billing profile."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Verified {company}'s entity in NetSuite; once signed, {inv_id} will prorate from {month_start}."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Holdup on {company}'s renewal: their CISO wants confirmation of our latest penetration test date before signing off."
+        },
+        {
+          "staff_group": "sre",
+          "text": "Uploaded the {year} executive pen-test attestation to the trust center and whitelisted {company}'s security domain."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Awesome, just forwarded the portal invite to their CISO — should have the countersigned order form back tomorrow."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Flagging {company}'s {tier} renewal ({seats} seats) — the account owner field still points to an old rep from {prev_year}."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Oh thanks for catching that, that territory shifted in January. Should map to me for {year}."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Reassigned {company} to you in Salesforce and refreshed the CPQ quote owner so commissions credit right."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Signed! {company} just executed the {pm} order form for {seats} {tier} seats plus premium_support."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Logged in CPQ and generated {inv_id} for {amt}; passing to infra to enable the 24/7 support tier."
+        },
+        {
+          "staff_group": "sre",
+          "text": "Provisioned premium_support flags on {company}'s workspace and added their Slack Connect channel to TAM routing."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "{company} asked if they can pay {inv_id} ({amt}) via ACH instead of corporate card for their {year} {tier} renewal."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Totally fine — switched {company}'s billing profile to ACH and included routing instructions on the PDF."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Perfect, sent the updated invoice PDF to their AP team just now."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Archive check: where did the signed {prev_year} order form addendum for {company} land? Trying to reconcile seat history."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Look under the {prev_year} Expansion subfolder in Deal Desk — uploaded there last fall."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Found it and tied it to {company}'s historical revenue schedule; audit trail is complete."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Need a fresh CPQ link for {company} — they bumped their {tier} quote from last week up to {seats} seats at standard list."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Voided the stale draft and generated a clean {seats}-seat quote ({amt}) effective {month_start}."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Sent the new DocuSign envelope to {company}'s VP Ops — expecting signature before EOD."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Quick tax check before {company}'s {pm} renewal closes: their {country} registration {vat_id} expired in our vendor check?"
+        },
+        {
+          "staff_group": "ae",
+          "text": "Reached out to their controller — they sent an updated {vat_id} certificate from their tax authority."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Uploaded the {year} certificate to {company}'s billing record and re-ran tax validation cleanly."
+        }
+      ]
+    },
+    {
+      "channel": "#sales-deals",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Is {company} cleared on the compliance front to enable dedicated_region for {pm}?"
+        },
+        {
+          "staff_group": "sre",
+          "text": "Cluster capacity for {company}'s deployment region is green; infra can spin up their isolated tenant as soon as billing activates."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Order form is countersigned — activating {company}'s {tier} add-on schedule effective {month_start} now."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Morning batch check: {wire_ref} from {company} cleared the USD lockbox for {amt} — matches {inv_id} to the penny."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Marked {inv_id} paid in billing and paused automated dunning for {company}."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Got an email from {company}'s controller asking if their {pm} wire {wire_ref} ({amt}) landed in our bank feed yet."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Confirmed settled this morning! Matched {wire_ref} to {inv_id} and queued the paid receipt."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Unreferenced bank deposit {wire_ref} for {amt} hit our clearing account — bank memo only shows {company}'s parent holding name."
+        },
+        {
+          "staff_group": "ae",
+          "text": "That's {company}'s {country} subsidiary settling {inv_id}! Forwarding their remittance advice PDF now."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Posted the {pm} FX revaluation entry for {company}'s {country} settlement ({wire_ref}, {amt}) — zero FX variance left on {inv_id}."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Reviewed and approved the journal batch in NetSuite; subledger ties out."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "{company} just forwarded their bank transfer confirmation {wire_ref} for {amt} covering {inv_id}."
+        },
+        {
+          "staff_group": "finance",
+          "text": "See it pending settlement in the afternoon bank sweep — will close out {inv_id} once the final batch posts."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Lockbox file import for {month_start} picked up {company}'s ACH remittance ({amt}) cleanly against {inv_id}."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Awesome, verified {company}'s {tier} subscription status flipped back to current."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "fyi yesterday's bank feed webhook had a 15-minute lag, so {company}'s {wire_ref} settlement event arrived slightly late."
+        },
+        {
+          "staff_group": "finance",
+          "text": "All good — the reconciliation job picked up {wire_ref} ({amt}) on the retry and closed {inv_id}."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Can you ping {company}'s AP desk for the remittance breakdown on {wire_ref} ({amt})? Looks like it covers {inv_id} plus an older debit."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Just asked their AP lead — she sent the line-item remittance table showing {inv_id} in full."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "{company} accidentally double-paid {inv_id} ({amt}) in two separate ACH runs — do we see both {wire_ref} and the second trace settled?"
+        },
+        {
+          "staff_group": "finance",
+          "text": "Yep, both cleared. First settled {inv_id} and we parked the duplicate {amt} on {company}'s unapplied credit ledger per their request."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Cleared the suspense bucket from {prev_year} close — {company}'s old {wire_ref} deposit was already matched to {inv_id}."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Nice, archived the reconciliation ticket so it stays off the {year} aging report."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Early settlement note on {company} ({country}): their bank sent {wire_ref} and it settled cleanly for {amt} ahead of the {pm} due date."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Love early payers — thanks for the note, I'll skip the renewal collections check-in."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Double-checking {company}'s billing ledger before {month_start}: is {wire_ref} ({amt}) fully posted to {inv_id}?"
+        },
+        {
+          "staff_group": "finance",
+          "text": "Fully posted and reconciled in NetSuite as of this morning's treasury run."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Seeing {wire_ref} for {company} ({amt}) in the raw bank CSV, but it hasn't synced to the invoice dashboard for {inv_id} yet."
+        },
+        {
+          "staff_group": "sre",
+          "text": "Found a stuck queue worker on the ERP sync job — kicked it and {company}'s payment event just processed."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Treasury desk at {company} asked for confirmation that our beneficiary bank details haven't changed for {year} before releasing {amt}."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Sent {company}'s AP lead our signed {year} bank confirmation letter — same SWIFT and routing as {prev_year}."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Reconciled the {pm} batch lockbox: {company}'s payment {wire_ref} cleared {inv_id} ({amt}) with no exceptions."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Updated {company}'s account health note and closed the open billing reminder."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Did the intermediary FX clearing leg for {company}'s {country} wire {wire_ref} finish settling into the main operating account?"
+        },
+        {
+          "staff_group": "finance",
+          "text": "Yes, full {amt} landed in operating this morning and {inv_id} is marked settled."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "{company} switched from card to wire for their {tier} plan ({amt}) — can treasury watch for {wire_ref} on tomorrow's feed?"
+        },
+        {
+          "staff_group": "finance",
+          "text": "On my radar; I'll tag {wire_ref} against {inv_id} as soon as the morning bank file drops."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Just matched {company}'s overdue {pm} balance ({inv_id}, {amt}) to incoming wire {wire_ref} — collections hold is off."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Huge relief, their IT team was worried about seat provisioning ahead of {month_start}."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Checking tax line on {company}'s remittance {wire_ref}: net settled matches {inv_id} ({amt}) cleanly with zero short-pay."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Confirmed {vat_id} and tax profile are verified on {company}'s billing record so no discrepancy remains."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Finance team over at {company} claims they wired {amt} under {wire_ref} yesterday, wanted to make sure it didn't sit unmatched."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Already matched! {wire_ref} cleared late yesterday afternoon and closed out {inv_id}."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Monthly treasury tie-out for {pm} complete: {company}'s {inv_id} ({amt}, ref {wire_ref}) matches bank statement line 42."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Perfect, signed off on the {pm} subledger tie-out doc."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Controller at {company} just pinged me asking if {wire_ref} ({amt}) cleared — they want the {inv_id} paid receipt for audit."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Checked the afternoon treasury settlement log and {wire_ref} settled cleanly for {amt}."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Generated the stamped paid PDF for {inv_id} and emailed it straight to {company}'s AP contact."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Spot an odd {amt} ACH credit from a third-party treasury clearing house with trace {wire_ref} — could that be {company}?"
+        },
+        {
+          "staff_group": "ae",
+          "text": "Checking with their controller... yes, {company} uses a treasury payer entity for {pm} invoices."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Got it, applied {wire_ref} to {inv_id} and added the treasury payer alias to {company}'s lockbox rules."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "{company}'s status on {inv_id} still shows pending even though treasury confirmed {wire_ref} ({amt}) cleared yesterday."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Bank ledger definitely has {wire_ref} settled on {month_start}; looks like the webhook never updated billing status."
+        },
+        {
+          "staff_group": "sre",
+          "text": "Replayed the missed settlement event for {inv_id} — {company}'s invoice is showing paid now."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Applied {company}'s consolidated {pm} remittance {wire_ref} ({amt}) across {inv_id} and their {seats}-seat add-on balance."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Both invoices now read zero balance due in billing for {company}."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Thanks both — letting {company}'s procurement lead know they're all clear."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Anyone verify the bank wire confirmation for {company}'s {country} transfer {wire_ref} ({amt})?"
+        },
+        {
+          "staff_group": "finance",
+          "text": "Yep, pulled the confirmation PDF from the bank portal — value date is {month_start} and funds settled cleanly into our operating account."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Closing out {inv_id} and clearing the collections follow-up task for {company}."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "Forgot to mention {company} sent their {year} {tier} renewal payment ({amt}) via bank wire {wire_ref} instead of the card on file."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Good heads-up — disabled auto-retry on {inv_id} so we don't double-charge their corporate card."
+        },
+        {
+          "staff_group": "finance",
+          "text": "And {wire_ref} just posted in the treasury clearing batch; closing {inv_id} today."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Audit prep question: do we have the bank settlement screenshot for {company}'s {prev_year} invoice {inv_id} ({wire_ref})?"
+        },
+        {
+          "staff_group": "finance",
+          "text": "Pulled the {prev_year} treasury statement export showing {wire_ref} ({amt}) — dropped it in the audit folder."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Linked to the {inv_id} record; PBC checklist item is done."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Daily NetSuite lockbox import flagged a date-format hiccup on {company}'s {wire_ref} row ({amt}) for {inv_id}."
+        },
+        {
+          "staff_group": "sre",
+          "text": "Patched the ISO parser on the importer and re-ran the {month_start} settlement file."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Clean run — {wire_ref} posted to {inv_id} and {company}'s AR balance is zero."
+        }
+      ]
+    },
+    {
+      "channel": "#finance-treasury",
+      "turns": [
+        {
+          "staff_group": "ae",
+          "text": "AP team at {company} says {wire_ref} ({amt}) left their bank Tuesday for {inv_id} — any sign of it in treasury?"
+        },
+        {
+          "staff_group": "finance",
+          "text": "Landed in today's morning clearing batch! Full {amt} matched to {inv_id}."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Updated {company}'s renewal tracker and sent their AP desk a confirmation receipt."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "[EXPIRED] Reminder: the {prev_year} Q4 Multi-Year Kickoff promo is retired — archive old PDF decks and quote standard {year} catalog only."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Cleaned out my personal Drive templates and switched to the {year} CPQ folder."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Monthly close calendar ({pm}): AP and AR subledgers lock on business day 3 at 08:00 UTC; get manual journal requests in before then."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Pinned to the RevOps sprint board — we'll wrap all {pm} billing adjustments by day 2."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "Scheduled NetSuite ERP export maintenance this Sunday 01:00-03:00 UTC; batch invoice syncs will queue and drain automatically afterward."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Thanks for the heads-up, treasury won't run manual reconciliation exports during that window."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "APAC Treasury Notice (JP/SG): Tokyo and Singapore bank holidays next week will shift JPY and SGD wire value dates by two business days."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Noted — I'll give my Singapore and Tokyo accounts a heads-up on settlement timing."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "SOC-2 {year} hygiene reminder: attach the Zendesk ticket ID whenever voiding or reissuing a draft invoice in billing."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Good reminder — briefed the AR analysts during morning standup so audit trails stay clean."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "Onboarding update: new {year} RevOps and Finance hires now get read-only CPQ sandbox access provisioned automatically via Okta groups."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Huge help for onboarding; updating our week-one new hire checklist to match."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "LATAM Regional Ops (BR): São Paulo Nota Fiscal (NF-e) batch filings for {pm} close out on the final Thursday of the month."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Synced the Brazil entity cutoff dates onto the shared {year} billing calendar."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "[EXPIRED] Any {prev_year} Starter-to-Growth bridge worksheets in Salesforce should be marked archived — do not attach them to {year} quotes."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Roger that, double-checking my open {pm} opps to make sure only {year} catalog quotes are live."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Quarterly audit prep ({year}): external auditors will sample closed {prev_year} credit memos next Tuesday; please keep Read-Only DB snapshots mounted."
+        },
+        {
+          "staff_group": "sre",
+          "text": "Snapshots for {prev_year} are verified and online in the compliance VPC."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "Trust Portal refresh complete for {year}: customers can now self-serve the updated ISO-27001 certificate and SOC-2 bridge letter without filing an infra ticket."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Awesome, that cuts out half the back-and-forth during procurement."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "AU Regional Notice: Sydney GST quarterly BAS prep starts {month_start} — make sure Australian entity invoices have ABN fields populated."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Audited our AU accounts in CRM this morning; every active record has its ABN validated."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "CPQ catalog sync runs nightly at 04:00 UTC starting {month_start} — hold off on bulk SKU metadata edits after midnight."
+        },
+        {
+          "staff_group": "sre",
+          "text": "Cron job window updated and alerts routed to #revops if any SKU validation fails."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Vendor packet reminder for {year}: submit new vendor tax and banking packets through the procurement portal, not email attachments."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Got it — pointing incoming {pm} vendor forms straight to the portal link."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "FYI — archived all {prev_year} legacy quote approval macros in Zendesk so agents only see current {year} routing rules."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Clean! That'll stop accidental references to retired {prev_year} workflows."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Tokyo entity invoicing update (JP): Japanese Qualified Invoice System (JCT) registration numbers must appear on all Tokyo entity PDFs from {month_start}."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Updated the JP PDF template header and tested a sample export in staging."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "Automated nightly S3 ledger archive snapshots for {pm} moved to immutable WORM retention per {year} SOC-2 controls."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Confirmed the compliance bucket hashes match our controller's sign-off log."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Pipeline cleanup ahead of {pm} quarter-end: log primary closed-lost reasons on all expired quotes before Friday's pipeline review."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Just cleared my stale {pm} pipeline and tagged every closed-lost opp."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Holiday banking hours notice (SG/AU): clearing houses in Singapore and Sydney close early on the 24th; expect post-holiday settlement posting."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Added a banner note to our internal APAC collections tracker for that week."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "[EXPIRED] Old {prev_year} Year-End Early Bird promo codes were deactivated in billing and CPQ on {prev_year}-12-31 — reject any carryover requests."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Verified the promo code table shows inactive across every {year} billing plan."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "Billing portal read-only maintenance window is locked for Saturday 03:00-04:30 UTC for index vacuuming ahead of {month_start} renewals."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Posted the maintenance notice on the status page and briefed support."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "São Paulo FX cutoff notice (BR): Brazilian Central Bank FX settlement cutoffs move 1 hour earlier during {pm}; submit BRL wire requests before noon."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Passing that timing note to our São Paulo account leads today."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "Close calendar heads-up for {pm}: revenue recognition cutover runs on the 2nd business day at 12:00 UTC."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Means all countersigned {pm} order forms need to hit Closed-Won by midnight on the last day of the month."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Loud and clear — chasing down my last two DocuSign envelopes before EOD."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "[EXPIRED] Decommissioning the {prev_year} Spring Bundle SKU codes this week so reps stop picking deprecated bundle IDs in CPQ."
+        },
+        {
+          "staff_group": "sre",
+          "text": "Marked the {prev_year} bundle SKUs inactive in the product catalog table; existing subscriptions remain untouched."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Confirmed historical {prev_year} deferred schedules still map cleanly in NetSuite."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "Okta access review for {year} kicks off {month_start} — Okta will ping managers to recertify billing admin permissions."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Already trimmed two departed contractor seats from our treasury portal list ahead of the check."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Same on the CPQ side; manager sign-offs should take five minutes."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "APAC calendar update (SG/AU/JP): Q3 bank holiday calendar for Singapore, Sydney, and Tokyo is now published in the internal wiki."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Helpful — checking Tokyo holiday dates before promising a {month_start} wire go-live to my prospect."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Linked the APAC holiday calendar inside the deal desk SLA checklist too."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "Channel routing reminder ({year}): send standard order form checks to #sales-deals, settled wire questions to #finance-treasury."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Makes sense — keeps #policy-updates clean for operational announcements."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Appreciate it! Treasury team watches #finance-treasury all day during close."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "ERP export schedule update starting {month_start}: NetSuite trial balance snapshots run at 06:00 UTC instead of 05:00 UTC."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Good catch, that gives our overnight payout sync an extra hour to finish."
+        },
+        {
+          "staff_group": "sre",
+          "text": "Adjusted the Airflow DAG dependency so NetSuite waits cleanly for the batch payout job."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "revops",
+          "text": "[EXPIRED] Carryover check — {prev_year} Summer Seat Expansion rebate ended in {prev_year}; do not quote carryover credits on {year} renewals."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Accounting closed out the last {prev_year} rebate accrual during annual audit."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Got it, quoting {year} standard catalog rates only."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "sre",
+          "text": "Audit documentation hygiene ({year}): always export PDF copies of signed order forms with timestamps visible for Vanta evidence collection."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Updated our DocuSign completion webhook so the audit certificate PDF attaches automatically to the opp."
+        },
+        {
+          "staff_group": "finance",
+          "text": "Huge win for our {year} external audit — cuts manual evidence pulling in half."
+        }
+      ]
+    },
+    {
+      "channel": "#policy-updates",
+      "turns": [
+        {
+          "staff_group": "finance",
+          "text": "New hire onboarding reminder for {year}: anyone joining Finance or Sales must complete the annual phishing and wire-fraud training before portal access."
+        },
+        {
+          "staff_group": "ae",
+          "text": "Our two new {pm} AEs finished their modules yesterday."
+        },
+        {
+          "staff_group": "revops",
+          "text": "Verified completion in HRIS and unlocked their CPQ and Salesforce seats this morning."
+        }
+      ]
     }
   ],
   "tickets": [
@@ -1173,6 +3731,770 @@
       "priority": "medium",
       "subject": "Payment plan and 15-day extension request on {month} wire",
       "customer_body": "Good afternoon,\n\nDue to an ERP migration freeze at {company} this week, our treasury wire batch is delayed until the fifteenth. Could Collections approve a brief grace extension on the {month} statement without triggering dunning lock?\n\nSincerely,\n{contact_first}"
+    }
+  ],
+  "event_tickets": {
+    "po_number": [
+      {
+        "subject": "Missing PO reference on {inv_id} ({month})",
+        "customer_body": "Hi billing team — our AP system bounced {inv_id} for {amount} because {po_num} isn't listed on the header. Could you add it and email back a revised PDF so we can queue payment?\n\nThanks,\n{contact_first}",
+        "agent_reply": "Hi {contact_first}, we added {po_num} to {inv_id} and sent the updated PDF to {company}'s billing contact.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "AP hold on {company} {month} statement — add {po_num}",
+        "customer_body": "Accounts Payable flagged {inv_id} ({amount}) during Friday's check run. Without {po_num} printed in the reference box, our ERP won't clear the voucher. Please update and resend.\n- {contact_first}",
+        "agent_reply": "All set, {contact_first} — {inv_id} now displays {po_num} in the reference field, and a fresh copy is on its way.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Re: {inv_id} needs Purchase Order {po_num}",
+        "customer_body": "Quick note from procurement at {company}: we issued {po_num} for {year} software renewals yesterday, so {inv_id} needs to reference it before Tuesday's ACH batch.\n\nAppreciate the help,\n{contact_first}",
+        "agent_reply": "Thanks {contact_first}. We updated {inv_id} with {po_num} and re-dispatched the invoice PDF ahead of your ACH run.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "PO amendment requested for {company} ({inv_id})",
+        "customer_body": "Coupa intake at {company} requires a matching PO on every bill over five hundred dollars. Please attach {po_num} to {inv_id} ({amount}) and confirm once reissued.\n\nBest,\n{contact_first}",
+        "agent_reply": "Hello {contact_first}, we attached {po_num} to {inv_id} ({amount}) and reissued the statement for your Coupa intake.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Fwd: {inv_id} rejected by {company} vendor portal",
+        "customer_body": "Forwarding the bounce from our automated intake bot — {inv_id} failed validation because the PO field is blank. The approved number is {po_num}; please send a corrected PDF.\n\n{contact_first}",
+        "agent_reply": "We populated {po_num} on {inv_id}, {contact_first}, and sent over the corrected PDF so it clears {company}'s portal.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Update {month} invoice {inv_id} with {po_num}",
+        "customer_body": "Hey folks, finance wrapped up our {year} budget coding and assigned {po_num} to {company}'s subscription. Can someone stamp that onto {inv_id} for {amount}?\n\nCheers,\n{contact_first}",
+        "agent_reply": "Done, {contact_first} — {inv_id} ({amount}) has been updated with {po_num} and re-sent to your inbox.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Purchase order {po_num} missing from {month} bill",
+        "customer_body": "Trying to get {inv_id} approved for {company}, and our controller kicked it back asking where {po_num} is. Please regenerate the PDF with that PO number included.\n\nRegards,\n{contact_first}",
+        "agent_reply": "Got that handled, {contact_first}. We regenerated {inv_id} with {po_num} visible on the header and emailed the updated copy.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "{company} invoice {inv_id} — blank PO field",
+        "customer_body": "Sorry for the late catch, but {inv_id} went out before our {year} blanket PO cleared. Please update the invoice to cite {po_num} so AP can match the {amount} charge.\n\nThanks,\n{contact_first}",
+        "agent_reply": "No trouble at all, {contact_first}. We linked {po_num} to {inv_id} ({amount}) and sent the revised statement.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Add {po_num} to {inv_id} before net-30 cutoff",
+        "customer_body": "Accounting at {company} won't release {amount} on {inv_id} without {po_num} printed in the reference field. Mind updating it today so we hit Friday's pay run?\n\nBest,\n{contact_first}",
+        "agent_reply": "Updated right away, {contact_first} — {inv_id} now includes {po_num} and the revised PDF is in your AP inbox.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "NetSuite match failure on {inv_id} ({company})",
+        "customer_body": "Our NetSuite three-way match keeps kicking out {inv_id} from {month} because {po_num} isn't in the metadata. Could you revise the invoice PDF with {po_num} and resend?\n\nThank you,\n{contact_first}",
+        "agent_reply": "Confirmed, {contact_first}: {inv_id} has been reissued with {po_num} in the header metadata so it matches cleanly in NetSuite.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      }
+    ],
+    "seat_expansion": [
+      {
+        "subject": "Adding {seat_delta} seats for new {company} hires",
+        "customer_body": "Hey team — we have {seat_delta} analysts starting Monday and we're capped at {seats_old} licenses. Can you bump {company} up to {seats_new} seats right away?\n\nThanks,\n{contact_first}",
+        "agent_reply": "Hi {contact_first}, we bumped {company} from {seats_old} to {seats_new} seats and synced the prorated {month} adjustment.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Seat increase ({seats_old} -> {seats_new}) for {company}",
+        "customer_body": "Please expand {company}'s workspace from {seats_old} to {seats_new} active seats effective this {month} cycle and prorate the {seat_delta} new licenses onto our next bill.\n\nBest,\n{contact_first}",
+        "agent_reply": "Your workspace is expanded, {contact_first} — {company} now holds {seats_new} seats with the {seat_delta}-seat proration scheduled.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Hit license cap at {seats_old} — need {seats_new} total",
+        "customer_body": "Urgent ask: ops coordinators at {company} are getting blocked on invite because we hit {seats_old} seats. Please unlock {seat_delta} more so we're at {seats_new}.\n- {contact_first}",
+        "agent_reply": "We unlocked the {seat_delta} additional seats immediately, {contact_first} — {company} now has {seats_new} active licenses.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "{company} onboarding wave: +{seat_delta} user licenses",
+        "customer_body": "Our regional branch is rolling onto the platform next week, taking {company} from {seats_old} to {seats_new} users. Please provision the extra seats and adjust {month} billing.\n\nRegards,\n{contact_first}",
+        "agent_reply": "Morning {contact_first} — we expanded {company}'s plan to {seats_new} seats and posted the prorated adjustment for {month}.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Need {seat_delta} extra seats provisioned for {month}",
+        "customer_body": "Can you raise {company}'s seat allocation from {seats_old} to {seats_new} before end of day? Our VP signed off on the {year} expansion budget this morning.\n\nThanks,\n{contact_first}",
+        "agent_reply": "Seat allocation updated, {contact_first}: {company} is now at {seats_new} seats across both billing and CRM.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "License bump request for {company} dispatch team",
+        "customer_body": "Our dispatch roster grew by {seat_delta} coordinators this week, and we're maxed out at {seats_old}. Could you move us to {seats_new} seats and send the updated invoice?\n\n{contact_first}",
+        "agent_reply": "Your dispatch workspace now sits at {seats_new} seats, {contact_first}, and the prorated billing adjustment has been applied.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Expanding {company} workspace to {seats_new} seats",
+        "customer_body": "We'd like to add {seat_delta} more seats on top of our current {seats_old} so finance and QA can share dashboards. Please bill under our regular terms.\n\nBest regards,\n{contact_first}",
+        "agent_reply": "Hello {contact_first}, we added {seat_delta} seats to bring {company} to {seats_new} total and aligned the charge with your standard billing terms.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Can't invite {seat_delta} new contractors — seat limit reached",
+        "customer_body": "Trying to get {seat_delta} seasonal contractors provisioned before shift change, but the portal says {company} only has {seats_old} seats. Bump us to {seats_new}, please.\n\n- {contact_first}",
+        "agent_reply": "Taken care of, {contact_first} — {company}'s cap is now {seats_new} seats so you can send those contractor invites immediately.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Mid-cycle seat upgrade for {company} ({month})",
+        "customer_body": "Please adjust {company}'s subscription count from {seats_old} up to {seats_new} seats for the rest of {month} and forward the prorated billing confirmation.\n\nThank you,\n{contact_first}",
+        "agent_reply": "Processed, {contact_first} — we upgraded {company} from {seats_old} to {seats_new} seats mid-cycle and sent your prorated confirmation.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Request to add {seat_delta} seats ahead of {year} audit",
+        "customer_body": "External reviewers and two new plant leads need logins next week, pushing {company} from {seats_old} to {seats_new} seats. Please activate the extra {seat_delta} licenses today.\n\n{contact_first}",
+        "agent_reply": "Done, {contact_first} — {company} has been upgraded to {seats_new} seats (+{seat_delta}) and billing has been adjusted accordingly.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      }
+    ],
+    "card_update": [
+      {
+        "subject": "Failed autopay on {inv_id} — new card ending {card_last4}",
+        "customer_body": "Our corporate card was replaced after an unrelated vendor compromise, and I just added card ending {card_last4} in the portal. Please retry {inv_id} ({amount}) today so we don't lose access.\n\n{contact_first}",
+        "agent_reply": "Thanks {contact_first}! We retried {inv_id} ({amount}) on card ending {card_last4} — the payment cleared and dunning is resolved.",
+        "priority": "high",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Corporate card expired — please retry {inv_id}",
+        "customer_body": "Saw the failed charge notice for {company}'s {month} bill. Our controller uploaded the replacement Visa ending {card_last4}; can you re-run {inv_id} for {amount} now?\n- {contact_first}",
+        "agent_reply": "We processed {inv_id} ({amount}) against Visa ending {card_last4}, {contact_first}. The charge succeeded and {company}'s account is current.",
+        "priority": "high",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Updated Amex ending {card_last4}, re-run {month} charge",
+        "customer_body": "Our previous Amex hit its expiration date right before {inv_id} ({amount}) ran. We set card ending {card_last4} as primary — please trigger a manual retry.\n\nBest,\n{contact_first}",
+        "agent_reply": "Hello {contact_first}, we manually retried {inv_id} ({amount}) on your updated Amex ending {card_last4} and the payment went through cleanly.",
+        "priority": "high",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Card declined alert on {company} account ({inv_id})",
+        "customer_body": "Our bank blocked the first {month} auto-charge due to a monthly limit cap. We raised the limit and switched to card ending {card_last4} — please retry {amount} ASAP.\n\nThanks,\n{contact_first}",
+        "agent_reply": "Retry succeeded, {contact_first} — {inv_id} ({amount}) cleared on card ending {card_last4} and we cleared the past-due flag for {company}.",
+        "priority": "high",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Fwd: Payment failed notice for {company} {month}",
+        "customer_body": "Forwarding this dunning alert — our old corporate card was closed when we switched banks. Card ending {card_last4} is now saved in billing settings; please charge {inv_id} ({amount}).\n\n{contact_first}",
+        "agent_reply": "Charged {inv_id} ({amount}) to card ending {card_last4}, {contact_first}, and suppressed all automated dunning notices for {company}.",
+        "priority": "high",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "New virtual card {card_last4} ready for {inv_id}",
+        "customer_body": "Hey support, {company} moved SaaS spend onto Ramp virtual cards this {year}. I saved the new card ending {card_last4} — can you re-attempt {inv_id} for {amount}?\n\nCheers,\n{contact_first}",
+        "agent_reply": "All good, {contact_first} — {inv_id} ({amount}) cleared on Ramp card ending {card_last4} and your paid receipt is on its way.",
+        "priority": "high",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Urgent: keep {company} active, retry on card {card_last4}",
+        "customer_body": "Got a warning that {company}'s workspace might pause over {inv_id} ({amount}). Treasury just authorized the new Mastercard ending {card_last4} — please push the charge through immediately.\n\n{contact_first}",
+        "agent_reply": "No risk of suspension, {contact_first} — we processed {inv_id} ({amount}) on Mastercard ending {card_last4} and marked {company} paid in full.",
+        "priority": "high",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Replaced lost corporate card — retry {month} invoice",
+        "customer_body": "Sorry for the bounce on {inv_id}; the cardholder left {company} last week and that card was canceled. Please retry {amount} against the backup card ending {card_last4}.\n\nRegards,\n{contact_first}",
+        "agent_reply": "Billed {inv_id} ({amount}) to backup card ending {card_last4}, {contact_first}, and confirmed {company}'s subscription remains active.",
+        "priority": "high",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Bank fraud block cleared — re-run {inv_id} ({amount})",
+        "customer_body": "Our issuer flagged the {month} renewal on card ending {card_last4} as an unfamiliar SaaS charge, but I cleared the hold five minutes ago. Please retry {inv_id}.\n\nThanks,\n{contact_first}",
+        "agent_reply": "Thanks for clearing that with your bank, {contact_first}. We retried {inv_id} ({amount}) on card ending {card_last4} and the charge succeeded.",
+        "priority": "high",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Billing card swapped to {card_last4} for {company}",
+        "customer_body": "We swapped out the expired card on {company}'s profile for card ending {card_last4}. Could you reprocess {inv_id} ({amount}) and send confirmation for our books?\n\nBest,\n{contact_first}",
+        "agent_reply": "Reprocessed {inv_id} ({amount}) on card ending {card_last4}, {contact_first}, and emailed your paid receipt.",
+        "priority": "high",
+        "resolution_code": "billing_adjusted"
+      }
+    ],
+    "wire_confirm": [
+      {
+        "subject": "Wire remittance sent for {inv_id} ({wire_ref})",
+        "customer_body": "{company}'s treasury released wire {wire_ref} for {amount} covering {inv_id} earlier today. Please confirm receipt so automated overdue reminders stop.\n\nRegards,\n{contact_first}",
+        "agent_reply": "Confirmed with Treasury, {contact_first} — wire {wire_ref} ({amount}) settled in full and {inv_id} is marked paid.",
+        "priority": "medium",
+        "resolution_code": "wire_reconciled"
+      },
+      {
+        "subject": "ACH/Wire confirmation {wire_ref} for {month} invoice",
+        "customer_body": "Our bank executed the {amount} transfer under reference {wire_ref} this morning to settle {inv_id}. Let me know once it's matched on {company}'s ledger.\n\nThanks,\n{contact_first}",
+        "agent_reply": "Matched transfer {wire_ref} ({amount}) to {inv_id} on {company}'s ledger, {contact_first}, and closed out the open balance.",
+        "priority": "medium",
+        "resolution_code": "wire_reconciled"
+      },
+      {
+        "subject": "Bank transfer proof for {company} ({inv_id})",
+        "customer_body": "Treasury just sent over trace {wire_ref} confirming {amount} left our account for {inv_id}. Please reconcile the payment so we clear our {month} AP accrual.\n- {contact_first}",
+        "agent_reply": "Trace {wire_ref} ({amount}) has been reconciled against {inv_id}, {contact_first}, bringing {company}'s {month} balance to zero.",
+        "priority": "medium",
+        "resolution_code": "wire_reconciled"
+      },
+      {
+        "subject": "Fedwire trace {wire_ref} — settle {inv_id}",
+        "customer_body": "Our bank omitted the invoice number in the wire memo, so here is Fedwire reference {wire_ref} for {amount} paying {inv_id}. Can you apply it to {company}?\n\nBest,\n{contact_first}",
+        "agent_reply": "Thanks for the Fedwire trace, {contact_first}. We matched {wire_ref} ({amount}) to {inv_id} and updated {company}'s statement to paid.",
+        "priority": "medium",
+        "resolution_code": "wire_reconciled"
+      },
+      {
+        "subject": "Remittance advice: {amount} wire for {company}",
+        "customer_body": "Please see wire reference {wire_ref} initiated today for {inv_id} ({amount}). We want to make sure {company} doesn't get hit with a late reminder while clearing settles.\n\nThank you,\n{contact_first}",
+        "agent_reply": "Hello {contact_first}, we located incoming wire {wire_ref} ({amount}), applied it to {inv_id}, and cleared all overdue flags.",
+        "priority": "medium",
+        "resolution_code": "wire_reconciled"
+      },
+      {
+        "subject": "Settled {month} bill via SWIFT {wire_ref}",
+        "customer_body": "Our international treasury desk wired {amount} under SWIFT ref {wire_ref} for {inv_id}. Please confirm once the funds post to {company}'s account.\n\nWarm regards,\n{contact_first}",
+        "agent_reply": "SWIFT remittance {wire_ref} ({amount}) posted cleanly, {contact_first}, and {inv_id} is now marked settled in full.",
+        "priority": "medium",
+        "resolution_code": "wire_reconciled"
+      },
+      {
+        "subject": "Fwd: Wire batch {wire_ref} released by {company} treasury",
+        "customer_body": "Forwarding the bank confirmation for {inv_id} ({amount}) sent under reference {wire_ref}. Could you reconcile it against our {month} invoice and send a paid receipt?\n\n{contact_first}",
+        "agent_reply": "Reconciled wire {wire_ref} ({amount}) against {inv_id}, {contact_first}, and sent over {company}'s paid receipt.",
+        "priority": "medium",
+        "resolution_code": "wire_reconciled"
+      },
+      {
+        "subject": "Checking receipt of {wire_ref} for {inv_id}",
+        "customer_body": "Hey AR — we pushed the {amount} wire ({wire_ref}) out on Tuesday for {company}'s {month} renewal, yet the portal still shows {inv_id} open. Can you check?\n\nThanks,\n{contact_first}",
+        "agent_reply": "Good catch, {contact_first} — wire {wire_ref} ({amount}) landed in our clearing queue and has now been applied to {inv_id}.",
+        "priority": "medium",
+        "resolution_code": "wire_reconciled"
+      },
+      {
+        "subject": "Payment cleared bank: {wire_ref} ({company})",
+        "customer_body": "Our CFO asked me to verify that {amount} paid via {wire_ref} has been credited to {inv_id}. Let me know if you need the PDF bank advice.\n\nRegards,\n{contact_first}",
+        "agent_reply": "No PDF needed, {contact_first} — we verified {wire_ref} ({amount}) in our bank feed and marked {inv_id} paid.",
+        "priority": "medium",
+        "resolution_code": "wire_reconciled"
+      },
+      {
+        "subject": "Wire {wire_ref} applied to {inv_id}?",
+        "customer_body": "We sent {amount} via wire {wire_ref} on {month} terms for {inv_id}, and AP wants written confirmation that {company}'s invoice is settled for audit files.\n\nBest,\n{contact_first}",
+        "agent_reply": "Confirming, {contact_first}: wire {wire_ref} ({amount}) settled {inv_id} in full and {company}'s account is completely up to date.",
+        "priority": "medium",
+        "resolution_code": "wire_reconciled"
+      }
+    ],
+    "w9_tax_docs": [
+      {
+        "subject": "Annual vendor compliance: W-9 & paid copy of {inv_id}",
+        "customer_body": "External auditors at {company} need your {year} signed W-9 and a paid receipt copy for {inv_id} ({amount}). Could you send those over by EOD?\n\nThanks,\n{contact_first}",
+        "agent_reply": "Hi {contact_first}, attached our current {year} signed W-9 and the paid PDF copy of {inv_id} for {company}'s audit file.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Need signed W-9 for {company} ERP onboarding",
+        "customer_body": "{company} migrated AP vendors into a new ERP this month and requires a freshly signed {year} W-9 plus a stamped receipt for {inv_id} ({amount}) before releasing future payments.\n\n{contact_first}",
+        "agent_reply": "Sent over our signed {year} W-9 and the stamped PDF receipt for {inv_id} ({amount}), {contact_first}.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Tax certificate and VAT receipt copy for {month}",
+        "customer_body": "For {company}'s quarterly tax filing, could you share your current W-9 along with a PDF of {inv_id} ({amount}) showing our tax registration on the header?\n\nBest,\n{contact_first}",
+        "agent_reply": "Updated {company}'s tax ID on {inv_id}, {contact_first}, and attached both the revised PDF and our signed W-9.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Tax-exemption status confirmation & {year} W-9 for {company}",
+        "customer_body": "Hi team, we're updating our vendor compliance register for {company}. Could you send over your signed {year} W-9 along with the paid PDF receipt for {inv_id} ({amount})?\n\nThanks,\n{contact_first}",
+        "agent_reply": "Verified {company}'s tax profile on file, {contact_first}, sent the paid PDF receipt for {inv_id}, and attached our signed {year} W-9.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Auditor ask: {year} W-9 + {inv_id} proof of payment",
+        "customer_body": "Quick request from our accounting team — can you send a copy of your signed W-9 and a payment-confirmed PDF for {inv_id} ({amount}) from {month}?\n- {contact_first}",
+        "agent_reply": "Happy to help, {contact_first}. Both our signed {year} W-9 and the paid receipt for {inv_id} are attached.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Vendor tax packet needed for {company} procurement",
+        "customer_body": "Before procurement unlocks {company}'s {year} renewal PO, they need your current W-9, ACH bank letter, and an itemized copy of {inv_id}.\n\nAppreciate it,\n{contact_first}",
+        "agent_reply": "Sent the complete {year} vendor tax packet to {contact_first} — signed W-9, ACH remittance letter, and itemized {inv_id} PDF.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Reissue {inv_id} with {company} VAT ID + send W-9",
+        "customer_body": "Statutory bookkeeping at {company} needs {inv_id} ({amount}) reissued with our VAT number displayed, plus a PDF of your {year} W-9 for our vendor master.\n\nThank you,\n{contact_first}",
+        "agent_reply": "Hello {contact_first}, we added {company}'s VAT number to {inv_id}, reissued the PDF, and included our signed {year} W-9.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Missing W-9 blocking {company} vendor audit",
+        "customer_body": "We're wrapping up {company}'s {year} vendor compliance sweep and noticed your W-9 on file is outdated. Please send a current copy alongside {inv_id} ({amount}).\n\n{contact_first}",
+        "agent_reply": "Attached our up-to-date {year} W-9 along with the invoice copy for {inv_id} ({amount}), {contact_first}.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Vendor compliance packet & W-9 for {month} audit ({inv_id})",
+        "customer_body": "Our internal audit team requested a current W-9 plus a clean paid statement for {inv_id} ({amount}) to close out {company}'s {month} vendor review. Appreciate the quick turnaround!\n— {contact_first}",
+        "agent_reply": "Sent both over right away, {contact_first} — our signed {year} W-9 and the paid PDF copy of {inv_id} are attached for {company}'s audit file.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "W-9 & certificate of residency request ({company})",
+        "customer_body": "To avoid backup withholding on {inv_id} ({amount}) for {month}, {company}'s AP desk needs your {year} W-9 and tax residency form today.\n\nMany thanks,\n{contact_first}",
+        "agent_reply": "Morning {contact_first} — we attached our signed {year} W-9 and tax residency documentation for {inv_id} so your payment clears without withholding.",
+        "priority": "low",
+        "resolution_code": "billing_adjusted"
+      }
+    ],
+    "churn_offboard": [
+      {
+        "subject": "Non-renewal notice for {company}",
+        "customer_body": "We're consolidating onto an internal platform after our Q-end reorg. Please disable auto-renewal for {company} effective end of the {month} period and confirm no further charges.\n\nBest,\n{contact_first}",
+        "agent_reply": "Sorry to see you go, {contact_first}. Auto-renewal is off and {company}'s subscription will close cleanly after {month} with no further charges.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Canceling {company} subscription at end of {month}",
+        "customer_body": "Due to budget cuts across our ops unit, {company} won't be renewing for {year}. Please mark our account to cancel at the end of {month} and send written confirmation.\n\nRegards,\n{contact_first}",
+        "agent_reply": "Confirmed, {contact_first} — we set {company}'s subscription to terminate at the end of {month} and suppressed all upcoming renewal billing.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Tool consolidation — do not auto-renew {company}",
+        "customer_body": "Our parent company standardized on another vendor this quarter, so we need to turn off auto-renew for {company} after {month}. Also let us know our data export window.\n\nThanks,\n{contact_first}",
+        "agent_reply": "Auto-renewal has been disabled for {company} effective end of {month}, {contact_first}, and your workspace remains open for exports for 30 days afterward.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Written cancellation notice: {company} ({inv_id})",
+        "customer_body": "Please take this email as formal notice that {company} is ending our subscription when the {month} term wraps up. Verify that {inv_id} ({amount}) is our final bill.\n- {contact_first}",
+        "agent_reply": "Your formal non-renewal notice is logged, {contact_first}. {inv_id} ({amount}) is {company}'s final bill and no future renewals will generate.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Offboarding request ahead of {year} renewal",
+        "customer_body": "We acquired a sister company that already runs its own stack, so {company} will sunset this workspace after {month}. Please cancel renewal and stop any draft invoices.\n\nBest,\n{contact_first}",
+        "agent_reply": "Hello {contact_first}, we canceled {company}'s upcoming renewal, voided any draft renewal items, and scheduled offboarding for end of {month}.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Turn off auto-renew for {company} immediately",
+        "customer_body": "Per our MSA notice window, I'm writing to opt {company} out of auto-renewal before {month} closes. Please reply confirming the contract won't roll into {year}.\n\nThank you,\n{contact_first}",
+        "agent_reply": "Disabled auto-renewal inside your notice window, {contact_first} — {company}'s contract will conclude cleanly at the end of {month}.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Closing {company} account — final settlement {inv_id}",
+        "customer_body": "Hey support, we finished migrating our workflows off the platform last week. Please cancel our plan effective end of {month} and confirm {inv_id} ({amount}) settles everything.\n\n{contact_first}",
+        "agent_reply": "All confirmed, {contact_first}. We scheduled {company}'s cancellation for end of {month} and verified {inv_id} ({amount}) is the final invoice.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Divestiture offboarding for {company}",
+        "customer_body": "Following a business unit divestiture, {company} no longer needs active seats past {month}. Please cancel our subscription at term end and send an offboarding checklist.\n\nRegards,\n{contact_first}",
+        "agent_reply": "Scheduled {company}'s cancellation at the end of {month}, {contact_first}, stopped auto-renewal, and sent our standard data export checklist.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Do not bill {company} for {year} — canceling",
+        "customer_body": "Just making sure billing has this in writing: {company} is winding down usage on this product after {month}. Do not generate any renewal charge beyond {inv_id}.\n\nBest,\n{contact_first}",
+        "agent_reply": "Got it in writing, {contact_first} — auto-renew is turned off for {company} and no renewal invoices will be generated past {month}.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Confirming {company} non-renewal and data retention",
+        "customer_body": "Can you confirm {company}'s cancellation is queued for the end of {month} and verify we won't see an accidental {amount} auto-charge next cycle?\n\nThanks,\n{contact_first}",
+        "agent_reply": "Confirmed, {contact_first}: {company}'s non-renewal is queued for end of {month} and auto-billing is disabled so no future charges will occur.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      }
+    ],
+    "overage_question": [
+      {
+        "subject": "Question on API usage spike in {month}",
+        "customer_body": "Hey support, {inv_id} came in at {amount}, which is higher than our usual flat bill. Did our batch job push {company} into overage? Just want to verify before approving internally.\n- {contact_first}",
+        "agent_reply": "Hi {contact_first}, confirmed our metering logs — {company} ran a legitimate traffic spike in {month} with zero duplicate keys, so the overage on {inv_id} is valid.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Why is {inv_id} ({amount}) higher than normal?",
+        "customer_body": "Looking at {company}'s {month} statement, there's an extra usage line I wasn't expecting on {inv_id}. Can billing break down what triggered the overage?\n\nThanks,\n{contact_first}",
+        "agent_reply": "Pulled the {month} metering breakdown for {company}, {contact_first} — bulk backfill calls exceeded your included quota, accounting for the {inv_id} ({amount}) variance.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Checking metered API line item on {inv_id}",
+        "customer_body": "Before I sign off on {inv_id} ({amount}) for {company}, can you verify our telemetry export didn't double-count webhook retries during {month}?\n\nBest,\n{contact_first}",
+        "agent_reply": "Hello {contact_first}, we audited {company}'s {month} event IDs and confirmed zero duplicate counting — all overage calls on {inv_id} were unique API requests.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Unexpected {month} usage charge for {company}",
+        "customer_body": "Our finance controller flagged {inv_id} at {amount} because it sits well above our base seat fee. Could you check whether a runaway script hit our API in {month}?\n\n{contact_first}",
+        "agent_reply": "Reviewed {company}'s {month} API logs, {contact_first}, and confirmed the burst came from a scheduled sync job with unique event keys — we shared the timestamp log and enabled quota threshold alerts going forward.",
+        "priority": "medium",
+        "resolution_code": "policy_explained"
+      },
+      {
+        "subject": "Overage calculation check on {inv_id}",
+        "customer_body": "Can someone walk me through the per-1k rate applied on {inv_id} ({amount})? I thought {company}'s {year} contract included a higher call tier.\n\nRegards,\n{contact_first}",
+        "agent_reply": "Checked {inv_id} against {company}'s {year} rate card, {contact_first} — all metered overage calls were billed at your contracted per-1k tier rate and matched the raw {month} request volume.",
+        "priority": "medium",
+        "resolution_code": "policy_explained"
+      },
+      {
+        "subject": "Did {company} exceed API quota in {month}?",
+        "customer_body": "Just saw {inv_id} hit {amount} on {company}'s billing page without a prior quota alert. Want to confirm the extra API volume actually came from our workspace.\n\nThanks,\n{contact_first}",
+        "agent_reply": "Confirmed, {contact_first}: {company}'s production keys crossed the included monthly call threshold during a mid-{month} warehouse sync, and we re-enabled threshold alerts.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Fwd: Metering variance on {company} {month} invoice",
+        "customer_body": "Forwarding from AP: {inv_id} is {amount} instead of our flat monthly base. Please confirm whether that's legitimate overage or a metering glitch before we pay.\n\n{contact_first}",
+        "agent_reply": "Verified the {month} traffic logs for {company}, {contact_first} — the usage spike coincided with your ERP import window and the {inv_id} ({amount}) charge is accurate.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      },
+      {
+        "subject": "Requesting {month} metered overage breakdown on {inv_id}",
+        "customer_body": "Hey folks, {company}'s controller wants to verify how the metered usage line on {inv_id} ({amount}) was calculated for {month} before closing our accrual. Mind sharing the summary?\n- {contact_first}",
+        "agent_reply": "Happy to confirm, {contact_first}. We exported the {month} daily call totals for {company} showing the exact billable calls above your included plan quota on {inv_id}.",
+        "priority": "medium",
+        "resolution_code": "policy_explained"
+      },
+      {
+        "subject": "Usage spike audit for {company} ({month})",
+        "customer_body": "We noticed an unusually high API line item driving {inv_id} to {amount}. Could engineering check if our staging sandbox traffic was accidentally billed as production?\n\nBest,\n{contact_first}",
+        "agent_reply": "Engineering checked the workspace keys, {contact_first}, and confirmed all {month} calls came from {company}'s production API token during a data backfill — zero duplicate retries were billed on {inv_id}.",
+        "priority": "medium",
+        "resolution_code": "policy_explained"
+      },
+      {
+        "subject": "Clarifying {inv_id} overage charges before {month} close",
+        "customer_body": "Our CFO is questioning why {inv_id} jumped to {amount} this {month}. Can you send a quick summary of the daily call volume so I can clear the variance?\n\nAppreciate it,\n{contact_first}",
+        "agent_reply": "Sent over {company}'s daily {month} API breakdown, {contact_first}, showing the three-day migration surge responsible for the {inv_id} ({amount}) overage.",
+        "priority": "medium",
+        "resolution_code": "billing_adjusted"
+      }
+    ]
+  },
+  "open_tickets": [
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "low",
+      "subject": "Copy of {month} paid invoice PDF for {company} accounting",
+      "customer_body": "Our external bookkeeper is missing the paid PDF receipt from {month} for {company}. Could you re-send a copy to our AP inbox when you get a minute?\n\nThanks,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "low",
+      "subject": "Update primary billing email for {company}",
+      "customer_body": "We moved invoice intake to a shared finance alias this {year}. Please switch {company}'s billing notifications over to our new AP distribution address and confirm.\n\nBest,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "low",
+      "subject": "Current {year} W-9 needed for {company} vendor file",
+      "customer_body": "Quick compliance check — procurement at {company} is refreshing our {year} vendor master list and needs a signed copy of your current W-9. Anytime this week works.\n- {contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "medium",
+      "subject": "Vendor portal invite from {company} procurement",
+      "customer_body": "You should see an invite from {company}'s Coupa supplier portal in your inbox today. Please complete the basic tax and ACH profile steps so {month} billing runs smoothly.\n\nRegards,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "low",
+      "subject": "Currency clarification on {company} renewal statement",
+      "customer_body": "Our European subsidiary asked whether {company}'s upcoming {year} invoice can be quoted in EUR or if we remain strictly USD-denominated under our current agreement.\n\nThank you,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "low",
+      "subject": "Need historical PDF receipts from early {year}",
+      "customer_body": "Good morning — {company} is pulling together supporting documents for our annual financial review. Could you export and send PDF copies of our last two paid invoices?\n\nBest,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "medium",
+      "subject": "Add our controller to {company} invoice CCs",
+      "customer_body": "Hey folks, our controller keeps missing monthly statements because they only go to IT. Can we add a secondary billing email on {company}'s account ahead of {month} invoicing?\n\nThanks,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "low",
+      "subject": "FX conversion note on {company} {month} bill",
+      "customer_body": "For {company}'s local statutory reporting, does your billing PDF support printing an informational FX note alongside USD totals, or is everything strictly USD?\n\nRegards,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "billing_support",
+      "priority": "medium",
+      "subject": "Ariba supplier registration link for {company}",
+      "customer_body": "{company} just rolled out SAP Ariba across corporate purchasing. I sent a supplier registration link to your billing inbox — let me know once your team submits the form.\n\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "sales_ops",
+      "priority": "medium",
+      "subject": "Budget quote for adding 15 seats next quarter",
+      "customer_body": "Hi Sales Ops — {company} expects to onboard 15 operations planners after our {year} mid-year budget opens. Could you send a non-binding seat quote for planning?\n\nBest,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "sales_ops",
+      "priority": "low",
+      "subject": "Annual {year} vendor security questionnaire for {company}",
+      "customer_body": "InfoSec at {company} is running our yearly vendor review and attached a 40-question spreadsheet covering encryption and access controls. Who should I route it to?\n\nThanks,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "sales_ops",
+      "priority": "medium",
+      "subject": "Exploring a 2-year renewal lock for {company}",
+      "customer_body": "Leadership at {company} wants to lock in predictable unit pricing ahead of {year} planning. What discount tiers are available if we commit to a two-year term?\n\nRegards,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "sales_ops",
+      "priority": "low",
+      "subject": "Latest SOC-2 Type II report request ({company})",
+      "customer_body": "Compliance asked for your most recent SOC-2 Type II attestation and bridge letter before {company}'s internal audit closes this {month}.\n- {contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "sales_ops",
+      "priority": "medium",
+      "subject": "Ballpark pricing for new {company} regional team",
+      "customer_body": "We're opening a Midwest warehouse hub later in {year} and will likely need another 25 licenses for {company}. Can Sales Ops send over rough tiered pricing for our deck?\n\nAppreciate it,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "sales_ops",
+      "priority": "low",
+      "subject": "InfoSec review: pen-test summary & SIG Lite",
+      "customer_body": "Before {company} expands usage into our compliance group, legal asked if you have a current SIG Lite questionnaire and executive pen-test summary available via NDA.\n\nThank you,\n{contact_first}"
+    },
+    {
+      "status": "open",
+      "queue": "sales_ops",
+      "priority": "medium",
+      "subject": "Co-terming {company} add-ons onto a 3-year renewal",
+      "customer_body": "{company} wants to align our add-on dates with our main seat contract and evaluate a three-year commitment. Could someone put together options to review next week?\n\nBest,\n{contact_first}"
+    },
+    {
+      "status": "pending_approval",
+      "queue": "billing_support",
+      "priority": "medium",
+      "subject": "Waiting on CFO sign-off for {company} multi-year billing schedule",
+      "customer_body": "Just a quick status note: {company}'s CFO is reviewing the proposed semi-annual payment schedule for our {year} multi-year renewal. Hold off on finalizing the draft until we send approval.\n\n{contact_first}"
+    },
+    {
+      "status": "pending_approval",
+      "queue": "billing_support",
+      "priority": "low",
+      "subject": "Pending legal approval to switch {company} billing entity",
+      "customer_body": "Corporate tax at {company} is finishing paperwork to move our billing profile from our US entity to our UK subsidiary. Will follow up once internal sign-off clears.\n\nRegards,\n{contact_first}"
+    },
+    {
+      "status": "pending_approval",
+      "queue": "billing_support",
+      "priority": "medium",
+      "subject": "Procurement reviewing {company} {month} renewal terms",
+      "customer_body": "Quick update: {company}'s procurement committee has our {month} renewal packet in approval queue and expects to release the updated vendor form by Thursday.\n- {contact_first}"
+    },
+    {
+      "status": "pending_approval",
+      "queue": "billing_support",
+      "priority": "low",
+      "subject": "Internal AP sign-off pending for {company} ACH migration",
+      "customer_body": "Thanks for sending the updated ACH remittance instructions. Our treasury lead has the form in queue for dual approval this week and will confirm once {company} is live.\n\n{contact_first}"
+    }
+  ],
+  "sla_incidents": [
+    {
+      "region": "us-east",
+      "downtime_minutes": 19,
+      "affected_tiers": [
+        "growth",
+        "enterprise"
+      ],
+      "summary": "Regional edge proxy connection pool exhaustion in us-east caused 19 minutes of elevated 502 errors before autoscaling stabilized traffic."
+    },
+    {
+      "region": "us-east",
+      "downtime_minutes": 44,
+      "affected_tiers": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "summary": "BGP route flap at a primary us-east transit provider disrupted API ingress for 44 minutes until failover routing converged."
+    },
+    {
+      "region": "us-east",
+      "downtime_minutes": 11,
+      "affected_tiers": [
+        "growth",
+        "enterprise"
+      ],
+      "summary": "Telemetry ingestion worker deadlock in us-east delayed webhook dispatch and dashboard writes for 11 minutes prior to pod recycle."
+    },
+    {
+      "region": "us-west",
+      "downtime_minutes": 27,
+      "affected_tiers": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "summary": "Primary read-replica lag spike in us-west triggered 27 minutes of degraded query timeouts before traffic shifted to standby nodes."
+    },
+    {
+      "region": "us-west",
+      "downtime_minutes": 9,
+      "affected_tiers": [
+        "growth",
+        "enterprise"
+      ],
+      "summary": "TLS certificate rotation race on us-west load balancers resulted in 9 minutes of intermittent handshake failures for enterprise endpoints."
+    },
+    {
+      "region": "us-west",
+      "downtime_minutes": 51,
+      "affected_tiers": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "summary": "Regional Redis cluster split-brain recovery in us-west caused 51 minutes of session authentication failures before quorum was restored."
+    },
+    {
+      "region": "eu-west",
+      "downtime_minutes": 36,
+      "affected_tiers": [
+        "growth",
+        "enterprise"
+      ],
+      "summary": "Cross-AZ storage volume IOPS throttling in eu-west degraded database commit latency for 36 minutes until volume throughput was raised."
+    },
+    {
+      "region": "eu-west",
+      "downtime_minutes": 15,
+      "affected_tiers": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "summary": "DNS resolver cache poisoning at an eu-west edge POP caused 15 minutes of failed API lookups prior to cache flush."
+    },
+    {
+      "region": "eu-west",
+      "downtime_minutes": 48,
+      "affected_tiers": [
+        "growth",
+        "enterprise"
+      ],
+      "summary": "Unplanned primary database node failover in eu-west resulted in 48 minutes of partial write unavailability; historical SLA credits settled."
+    },
+    {
+      "region": "eu-central",
+      "downtime_minutes": 22,
+      "affected_tiers": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "summary": "Kafka broker partition rebalance stall in eu-central delayed event pipeline processing for 22 minutes before consumer groups recovered."
+    },
+    {
+      "region": "eu-central",
+      "downtime_minutes": 13,
+      "affected_tiers": [
+        "growth",
+        "enterprise"
+      ],
+      "summary": "Rate-limiter state store saturation in eu-central returned false-positive 429 responses for 13 minutes until memory limits were increased."
+    },
+    {
+      "region": "eu-central",
+      "downtime_minutes": 41,
+      "affected_tiers": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "summary": "Core switch firmware fault in eu-central disrupted primary ingress routing for 41 minutes (historical SLA credits already settled)."
     }
   ]
 }

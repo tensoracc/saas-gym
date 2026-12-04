@@ -1,9 +1,9 @@
 name: saas-gym
 version: "1.0.0"
 description: >
-  Multi-system B2B SaaS Billing, Revenue Operations (RevOps), Contract
-  Reconciliation, and Support Escalation RL environment with deterministic
-  integer-cent SQLite state verification and anti-reward-hacking guardrails.
+  Enterprise B2B SaaS RevOps, Billing & Support Ops RL Environment with
+  deterministic integer-cent SQLite state verification and anti-reward-hacking
+  guardrails.
 spec_version: "1.0"
 entrypoint: saas_gym.adapters.openenv_server:app
 environment_class: saas_gym.env:SaaSGymEnv
@@ -21,5 +21,6 @@ default_port: 8000
 health_endpoint: /health
 reset_endpoint: /reset
 step_endpoint: /step
-state_endpoint: /state/{episode_id}
-mcp_endpoint: /mcp/rpc
+state_endpoint: /state
+ws_endpoint: /ws
+mcp_endpoint: /mcp

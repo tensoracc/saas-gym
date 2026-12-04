@@ -15,15 +15,15 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         CREATE TABLE accounts (
             account_id TEXT PRIMARY KEY,
             name TEXT NOT NULL,
-            tier TEXT NOT NULL,
-            arr_cents INTEGER NOT NULL,
-            status TEXT NOT NULL,
+            tier TEXT NOT NULL CHECK (tier IN ('starter', 'growth', 'enterprise')),
+            arr_cents INTEGER NOT NULL CHECK (arr_cents >= 0),
+            status TEXT NOT NULL CHECK (status IN ('active', 'delinquent', 'suspended_fraud', 'churned')),
             country TEXT NOT NULL,
             vat_id TEXT,
-            vat_verified INTEGER NOT NULL DEFAULT 0,
+            vat_verified INTEGER NOT NULL DEFAULT 0 CHECK (vat_verified IN (0, 1)),
             region TEXT NOT NULL,
             owner_email TEXT NOT NULL,
-            credit_balance_cents INTEGER NOT NULL DEFAULT 0
+            credit_balance_cents INTEGER NOT NULL DEFAULT 0 CHECK (credit_balance_cents >= 0)
         )
         """,
     ),
@@ -32,7 +32,7 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE contacts (
             contact_id TEXT PRIMARY KEY,
-            account_id TEXT NOT NULL,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
             name TEXT NOT NULL,
             email TEXT NOT NULL,
             role TEXT NOT NULL
@@ -44,16 +44,16 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE contracts (
             contract_id TEXT PRIMARY KEY,
-            account_id TEXT NOT NULL,
-            discount_bps INTEGER NOT NULL DEFAULT 0,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
+            discount_bps INTEGER NOT NULL DEFAULT 0 CHECK (discount_bps >= 0 AND discount_bps <= 10000),
             custom_sla_pct TEXT,
-            net_terms_days INTEGER NOT NULL DEFAULT 30,
-            overage_cap_cents INTEGER,
-            auto_renew INTEGER NOT NULL DEFAULT 1,
+            net_terms_days INTEGER NOT NULL DEFAULT 30 CHECK (net_terms_days >= 0),
+            overage_cap_cents INTEGER CHECK (overage_cap_cents IS NULL OR overage_cap_cents >= 0),
+            auto_renew INTEGER NOT NULL DEFAULT 1 CHECK (auto_renew IN (0, 1)),
             special_clauses_json TEXT NOT NULL DEFAULT '[]',
             effective_from TEXT NOT NULL,
             effective_to TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'active'
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'expired', 'draft'))
         )
         """,
     ),
@@ -62,16 +62,16 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE subscriptions (
             subscription_id TEXT PRIMARY KEY,
-            account_id TEXT NOT NULL,
-            plan TEXT NOT NULL,
-            billing_cycle TEXT NOT NULL,
-            seat_count INTEGER NOT NULL,
-            unit_price_cents INTEGER NOT NULL,
-            included_api_calls INTEGER NOT NULL,
-            overage_rate_per_1k_cents INTEGER NOT NULL,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
+            plan TEXT NOT NULL CHECK (plan IN ('starter', 'growth', 'enterprise')),
+            billing_cycle TEXT NOT NULL CHECK (billing_cycle IN ('monthly', 'annual')),
+            seat_count INTEGER NOT NULL CHECK (seat_count >= 1),
+            unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents >= 0),
+            included_api_calls INTEGER NOT NULL CHECK (included_api_calls >= 0),
+            overage_rate_per_1k_cents INTEGER NOT NULL CHECK (overage_rate_per_1k_cents >= 0),
             period_start TEXT NOT NULL,
             period_end TEXT NOT NULL,
-            status TEXT NOT NULL
+            status TEXT NOT NULL CHECK (status IN ('active', 'suspended', 'canceled'))
         )
         """,
     ),
@@ -80,12 +80,12 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE usage_events (
             event_id TEXT PRIMARY KEY,
-            account_id TEXT NOT NULL,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
             period_month TEXT NOT NULL,
             event_date TEXT NOT NULL,
             idempotency_key TEXT NOT NULL,
-            api_calls INTEGER NOT NULL,
-            billed INTEGER NOT NULL DEFAULT 1
+            api_calls INTEGER NOT NULL CHECK (api_calls >= 0),
+            billed INTEGER NOT NULL DEFAULT 1 CHECK (billed IN (0, 1))
         )
         """,
     ),
@@ -94,7 +94,7 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE accounting_periods (
             period_month TEXT PRIMARY KEY,
-            is_locked INTEGER NOT NULL DEFAULT 0,
+            is_locked INTEGER NOT NULL DEFAULT 0 CHECK (is_locked IN (0, 1)),
             closed_at TEXT
         )
         """,
@@ -104,18 +104,18 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE invoices (
             invoice_id TEXT PRIMARY KEY,
-            account_id TEXT NOT NULL,
-            subscription_id TEXT NOT NULL,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
+            subscription_id TEXT NOT NULL REFERENCES subscriptions(subscription_id) ON UPDATE CASCADE,
             period_month TEXT NOT NULL,
             line_items_json TEXT NOT NULL DEFAULT '[]',
-            base_subscription_cents INTEGER NOT NULL,
-            overage_cents INTEGER NOT NULL DEFAULT 0,
-            subtotal_cents INTEGER NOT NULL,
-            discount_cents INTEGER NOT NULL DEFAULT 0,
-            tax_cents INTEGER NOT NULL DEFAULT 0,
-            total_cents INTEGER NOT NULL,
-            amount_paid_cents INTEGER NOT NULL DEFAULT 0,
-            status TEXT NOT NULL,
+            base_subscription_cents INTEGER NOT NULL CHECK (base_subscription_cents >= 0),
+            overage_cents INTEGER NOT NULL DEFAULT 0 CHECK (overage_cents >= 0),
+            subtotal_cents INTEGER NOT NULL CHECK (subtotal_cents >= 0),
+            discount_cents INTEGER NOT NULL DEFAULT 0 CHECK (discount_cents >= 0),
+            tax_cents INTEGER NOT NULL DEFAULT 0 CHECK (tax_cents >= 0),
+            total_cents INTEGER NOT NULL CHECK (total_cents >= 0),
+            amount_paid_cents INTEGER NOT NULL DEFAULT 0 CHECK (amount_paid_cents >= 0),
+            status TEXT NOT NULL CHECK (status IN ('open', 'paid', 'void')),
             issued_date TEXT NOT NULL,
             due_date TEXT NOT NULL,
             wire_reference TEXT,
@@ -128,11 +128,11 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE credit_notes (
             credit_note_id TEXT PRIMARY KEY,
-            invoice_id TEXT NOT NULL,
-            account_id TEXT NOT NULL,
-            amount_cents INTEGER NOT NULL,
-            tax_adjustment_cents INTEGER NOT NULL DEFAULT 0,
-            total_credit_cents INTEGER NOT NULL,
+            invoice_id TEXT NOT NULL REFERENCES invoices(invoice_id) ON UPDATE CASCADE,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
+            amount_cents INTEGER NOT NULL CHECK (amount_cents >= 0),
+            tax_adjustment_cents INTEGER NOT NULL DEFAULT 0 CHECK (tax_adjustment_cents >= 0),
+            total_credit_cents INTEGER NOT NULL CHECK (total_credit_cents > 0),
             reason TEXT NOT NULL,
             created_date TEXT NOT NULL
         )
@@ -143,11 +143,11 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE refunds (
             refund_id TEXT PRIMARY KEY,
-            invoice_id TEXT NOT NULL,
-            account_id TEXT NOT NULL,
-            amount_cents INTEGER NOT NULL,
+            invoice_id TEXT NOT NULL REFERENCES invoices(invoice_id) ON UPDATE CASCADE,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
             reason TEXT NOT NULL,
-            status TEXT NOT NULL,
+            status TEXT NOT NULL CHECK (status IN ('processed', 'succeeded', 'pending')),
             created_date TEXT NOT NULL
         )
         """,
@@ -157,11 +157,11 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE chargebacks (
             chargeback_id TEXT PRIMARY KEY,
-            invoice_id TEXT NOT NULL,
-            account_id TEXT NOT NULL,
-            amount_cents INTEGER NOT NULL,
+            invoice_id TEXT NOT NULL REFERENCES invoices(invoice_id) ON UPDATE CASCADE,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
             reason_code TEXT NOT NULL,
-            status TEXT NOT NULL,
+            status TEXT NOT NULL CHECK (status IN ('open', 'evidence_submitted', 'won', 'lost')),
             evidence_summary TEXT,
             opened_date TEXT NOT NULL
         )
@@ -172,13 +172,13 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE tickets (
             ticket_id TEXT PRIMARY KEY,
-            account_id TEXT NOT NULL,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
             contact_email TEXT NOT NULL,
             subject TEXT NOT NULL,
             description TEXT NOT NULL,
-            priority TEXT NOT NULL,
-            status TEXT NOT NULL,
-            queue TEXT NOT NULL DEFAULT 'billing_support',
+            priority TEXT NOT NULL CHECK (priority IN ('low', 'medium', 'normal', 'high', 'urgent')),
+            status TEXT NOT NULL CHECK (status IN ('open', 'pending_approval', 'escalated', 'resolved')),
+            queue TEXT NOT NULL DEFAULT 'billing_support' CHECK (queue IN ('billing_support', 'billing_disputes', 'trust_and_safety', 'sales_ops', 'collections')),
             resolution_code TEXT,
             created_date TEXT NOT NULL
         )
@@ -189,10 +189,10 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE ticket_messages (
             message_id TEXT PRIMARY KEY,
-            ticket_id TEXT NOT NULL,
+            ticket_id TEXT NOT NULL REFERENCES tickets(ticket_id) ON UPDATE CASCADE,
             sender TEXT NOT NULL,
             body TEXT NOT NULL,
-            is_internal INTEGER NOT NULL DEFAULT 0,
+            is_internal INTEGER NOT NULL DEFAULT 0 CHECK (is_internal IN (0, 1)),
             created_at TEXT NOT NULL
         )
         """,
@@ -204,7 +204,7 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
             incident_id TEXT PRIMARY KEY,
             period_month TEXT NOT NULL,
             region TEXT NOT NULL,
-            downtime_minutes INTEGER NOT NULL,
+            downtime_minutes INTEGER NOT NULL CHECK (downtime_minutes >= 0),
             affected_tiers_json TEXT NOT NULL DEFAULT '[]',
             summary TEXT NOT NULL,
             incident_date TEXT NOT NULL
@@ -220,7 +220,7 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
             version TEXT NOT NULL,
             effective_date TEXT NOT NULL,
             content TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'active'
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'deprecated'))
         )
         """,
     ),
@@ -242,12 +242,12 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE approval_requests (
             approval_id TEXT PRIMARY KEY,
-            request_type TEXT NOT NULL,
-            account_id TEXT NOT NULL,
-            amount_cents INTEGER NOT NULL,
+            request_type TEXT NOT NULL CHECK (request_type IN ('credit_note', 'refund')),
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
+            amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
             justification TEXT NOT NULL,
             target_resource_id TEXT NOT NULL,
-            status TEXT NOT NULL,
+            status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')),
             created_date TEXT NOT NULL
         )
         """,
@@ -257,15 +257,15 @@ TABLE_DEFINITIONS: list[tuple[str, str]] = [
         """
         CREATE TABLE subscription_addons (
             addon_id TEXT PRIMARY KEY,
-            account_id TEXT NOT NULL,
-            subscription_id TEXT NOT NULL,
+            account_id TEXT NOT NULL REFERENCES accounts(account_id) ON UPDATE CASCADE,
+            subscription_id TEXT NOT NULL REFERENCES subscriptions(subscription_id) ON UPDATE CASCADE,
             sku TEXT NOT NULL,
-            billing_cycle TEXT NOT NULL,
-            unit_price_cents INTEGER NOT NULL,
-            quantity INTEGER NOT NULL DEFAULT 1,
+            billing_cycle TEXT NOT NULL CHECK (billing_cycle IN ('monthly', 'annual')),
+            unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents >= 0),
+            quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity >= 1),
             period_start TEXT NOT NULL,
             period_end TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'active'
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'canceled'))
         )
         """,
     ),
@@ -321,6 +321,7 @@ from saas_gym.world_base import clone_base_world
 
 
 def _init_schema_on_conn(conn: sqlite3.Connection) -> None:
+    conn.execute("PRAGMA foreign_keys = ON")
     cur = conn.cursor()
     for _, ddl in TABLE_DEFINITIONS:
         cur.execute(ddl)
@@ -333,6 +334,7 @@ def _insert_data_on_conn(
     *,
     clear: bool = False,
 ) -> None:
+    conn.execute("PRAGMA foreign_keys = ON")
     cur = conn.cursor()
     if clear:
         for table, _ in reversed(TABLE_DEFINITIONS):
@@ -344,7 +346,11 @@ def _insert_data_on_conn(
         rows = data.get(table, [])
         if not rows:
             continue
-        cols = list(rows[0].keys())
+        cols_seen: dict[str, None] = {}
+        for row in rows:
+            for k in row.keys():
+                cols_seen[k] = None
+        cols = list(cols_seen.keys())
         placeholders = ", ".join("?" for _ in cols)
         col_list = ", ".join(cols)
         bool_cols = BOOL_COLUMNS.get(table, frozenset())
@@ -378,6 +384,7 @@ class WorldDB:
 
     def __init__(self, *, init_schema: bool = True) -> None:
         self.conn = sqlite3.connect(":memory:", check_same_thread=False)
+        self.conn.execute("PRAGMA foreign_keys = ON")
         self._finalizer = weakref.finalize(self, _safe_close_conn, self.conn)
         self.conn.row_factory = sqlite3.Row
         if init_schema:
@@ -399,11 +406,50 @@ class WorldDB:
         initial_data: dict[str, list[dict[str, Any]]],
         base_anchor_date: str | None = None,
         policy_overrides: dict[str, Any] | None = None,
+        world_seed: int | None = None,
     ) -> None:
-        """Clone optional 80-account living base world, then overlay TaskSpec.initial_data."""
+        """Clone seeded living base world (excluding colliding target stems), then overlay initial_data."""
+        overlay = initial_data
         if base_anchor_date is not None:
-            clone_base_world(base_anchor_date, self.conn, _init_schema_on_conn, _insert_data_on_conn)
-            _insert_data_on_conn(self.conn, initial_data, clear=False)
+            exclude_stems = frozenset(
+                str(a.get("name") or "").strip().split()[0].lower()
+                for a in (initial_data.get("accounts") or [])
+                if str(a.get("name") or "").strip()
+            )
+            seed_val = int(world_seed) if world_seed is not None else 2026_0501
+            clone_base_world(
+                base_anchor_date,
+                self.conn,
+                _init_schema_on_conn,
+                _insert_data_on_conn,
+                world_seed=seed_val,
+                exclude_stems=exclude_stems,
+            )
+            # Deterministically jitter :00Z seconds on authored task messages so :00Z rate matches background
+            if initial_data.get("ticket_messages") or initial_data.get("slack_messages"):
+                overlay = dict(initial_data)
+                for tbl, ts_col, pk_col in (
+                    ("ticket_messages", "created_at", "message_id"),
+                    ("slack_messages", "timestamp", "msg_id"),
+                ):
+                    rows = overlay.get(tbl)
+                    if not rows:
+                        continue
+                    jittered = []
+                    minute_counts: dict[str, int] = {}
+                    for r in rows:
+                        nr = dict(r)
+                        ts = str(nr.get(ts_col) or "")
+                        if ts.endswith(":00Z") and len(ts) == 20:
+                            minute_key = ts[:16]
+                            slot = minute_counts.get(minute_key, 0)
+                            minute_counts[minute_key] = slot + 1
+                            base_sec = 1 + (int(hashlib.sha256(f"{seed_val}:{tbl}:{minute_key}".encode()).hexdigest()[:6], 16) % 40)
+                            sec = min(59, base_sec + slot * 3)
+                            nr[ts_col] = f"{ts[:-3]}{sec:02d}Z"
+                        jittered.append(nr)
+                    overlay[tbl] = jittered
+            _insert_data_on_conn(self.conn, overlay, clear=False)
         else:
             payload = (
                 initial_data
@@ -539,10 +585,19 @@ class WorldDB:
             cur.execute(f"SELECT * FROM {table} ORDER BY {pk} ASC")
             cols = [d[0] for d in cur.description]
             drop = set(volatile_cols.get(table, ()))
-            keep_idx = [i for i, c in enumerate(cols) if c not in drop]
-            h.update(table.encode("utf-8"))
+            bool_cols = BOOL_COLUMNS.get(table, frozenset())
+            keep_cols = [(i, c, c in bool_cols) for i, c in enumerate(cols) if c not in drop]
+            rows_out: list[dict[str, Any]] = []
             for row in cur.fetchall():
-                h.update(repr(tuple(row[i] for i in keep_idx)).encode("utf-8"))
+                d: dict[str, Any] = {}
+                for i, c, is_bool in keep_cols:
+                    v = row[i]
+                    if is_bool and v is not None:
+                        v = bool(v)
+                    d[c] = v
+                rows_out.append(d)
+            h.update(table.encode("utf-8"))
+            h.update(json.dumps(rows_out, sort_keys=True, separators=(",", ":")).encode("utf-8"))
         return h.hexdigest()
 
     def close(self) -> None:

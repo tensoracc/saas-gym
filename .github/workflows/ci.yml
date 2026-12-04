@@ -22,16 +22,16 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install package with OpenEnv & Gym extras
+      - name: Install package with OpenEnv, Gym & Verifiers extras
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[openenv,gym]"
+          pip install -e ".[openenv,gym,verifiers]"
 
       - name: Run quickstart smoke test
         run: python examples/quickstart.py
 
-      - name: Run full unit and adapter test suite
+      - name: Run full unit, adapter, and CI fuzzer suite
         run: python -m unittest discover -s tests -v
 
-      - name: Run zero-cost Production RL Readiness Audit
+      - name: Run zero-cost Production RL Readiness Audit (all 4 adapters & 8 guardrails)
         run: python eval/readiness_audit.py --split eval_gold --soak-episodes 60 --workers 4

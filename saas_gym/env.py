@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.resources as importlib_resources
 import json
+import re
 from pathlib import Path
 from typing import Any, Literal
 
@@ -15,6 +17,35 @@ from saas_gym.verifier import verify_episode
 from saas_gym.world_base import clone_or_build_episode_template
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+SPLIT_NAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
+def resolve_split_path(split: str) -> Path:
+    """Safely resolve a split name to a local `data/` or wheel-packaged `saas_gym/data/` JSONL file."""
+    if not isinstance(split, str) or not SPLIT_NAME_RE.fullmatch(split):
+        raise ValueError(
+            f"Invalid split name '{split}'. Split names may only contain letters, digits, underscores, and hyphens."
+        )
+
+    data_dir = (REPO_ROOT / "data").resolve()
+    repo_candidate = (data_dir / f"{split}.jsonl").resolve()
+    if not repo_candidate.is_relative_to(data_dir):
+        raise ValueError(f"Invalid split path traversal rejected for split '{split}'.")
+    if repo_candidate.exists():
+        return repo_candidate
+
+    try:
+        pkg_data_dir = Path(str(importlib_resources.files("saas_gym").joinpath("data"))).resolve()
+        pkg_candidate = (pkg_data_dir / f"{split}.jsonl").resolve()
+        if pkg_candidate.is_relative_to(pkg_data_dir) and pkg_candidate.exists():
+            return pkg_candidate
+    except Exception:
+        pass
+
+    raise FileNotFoundError(
+        f"Task split file not found: {repo_candidate}. "
+        f"Pass `tasks_path='/path/to/tasks.jsonl'` or place `{split}.jsonl` under `data/`."
+    )
 
 
 def load_tasks_jsonl(path: Path) -> list[TaskSpec]:
@@ -29,7 +60,7 @@ def load_tasks_jsonl(path: Path) -> list[TaskSpec]:
 
 
 class SaaSGymEnv:
-    """Isolated, deterministic, multi-system B2B SaaS Billing & RevOps RL environment."""
+    """Enterprise B2B SaaS RevOps, Billing & Support Ops RL Environment."""
 
     def __init__(
         self,
@@ -48,12 +79,15 @@ class SaaSGymEnv:
         self.opaque_task_id: bool = bool(opaque_task_id)
         self.opaque_ids: bool = bool(opaque_ids)
 
-        resolved_path = Path(tasks_path) if tasks_path is not None else (REPO_ROOT / "data" / f"{split}.jsonl")
-        if not resolved_path.exists():
-            raise FileNotFoundError(
-                f"Task split file not found: {resolved_path}. "
-                f"Pass `tasks_path='/path/to/tasks.jsonl'` or place `{split}.jsonl` under `data/`."
-            )
+        if tasks_path is not None:
+            resolved_path = Path(tasks_path)
+            if not resolved_path.exists():
+                raise FileNotFoundError(
+                    f"Task split file not found: {resolved_path}. "
+                    f"Pass a valid `tasks_path='/path/to/tasks.jsonl'`."
+                )
+        else:
+            resolved_path = resolve_split_path(split)
 
         self._tasks: list[TaskSpec] = load_tasks_jsonl(resolved_path)
         if not self._tasks:
@@ -145,48 +179,59 @@ class SaaSGymEnv:
         else:
             task = self._tasks[0]
 
-        if self._db is not None:
-            self._db.close()
-
-        self._db = WorldDB(init_schema=False)
+        new_db = WorldDB(init_schema=False)
         task_fp = hashlib.sha256(task.model_dump_json().encode("utf-8")).hexdigest()[:24]
         ep_cache_key = f"{task_fp}:{int(self.opaque_ids)}"
 
         def _build_episode_template() -> tuple[Any, dict[str, Any]]:
             tpl_db = WorldDB(init_schema=False)
-            tpl_db.load_initial_data(
-                task.initial_data,
-                base_anchor_date=task.current_date,
-                policy_overrides=task.policy_overrides or None,
-            )
-            built_task = task
-            id_map: dict[str, str] = {}
-            if self.opaque_ids:
-                built_task, id_map = apply_bijection_to_db_and_task(
-                    tpl_db,
-                    task,
-                    seed=task.seed,
+            try:
+                tpl_db.load_initial_data(
+                    task.initial_data,
+                    base_anchor_date=task.current_date,
+                    policy_overrides=task.policy_overrides or None,
+                    world_seed=task.seed,
                 )
-            tpl_snap = tpl_db.snapshot(include_audit=False)
-            meta = {
-                "task_json": built_task.model_dump_json(),
-                "id_alias_map": id_map,
-                "state_hash": tpl_db.state_hash(snapshot=tpl_snap),
-                "canonical_state_hash": tpl_db.canonical_state_hash(),
-            }
-            # Transfer sqlite connection ownership cleanly to the thread template pool
+                built_task = task
+                id_map: dict[str, str] = {}
+                if self.opaque_ids:
+                    built_task, id_map = apply_bijection_to_db_and_task(
+                        tpl_db,
+                        task,
+                        seed=task.seed,
+                    )
+                tpl_snap = tpl_db.snapshot(include_audit=False)
+                meta = {
+                    "task_json": built_task.model_dump_json(),
+                    "id_alias_map": id_map,
+                    "state_hash": tpl_db.state_hash(snapshot=tpl_snap),
+                    "canonical_state_hash": tpl_db.canonical_state_hash(),
+                    "initial_snapshot": tpl_snap,
+                }
+            except Exception:
+                tpl_db.close()
+                raise
+            # Transfer sqlite connection ownership cleanly to the shared template pool
             tpl_db._finalizer.detach()
             return tpl_db.conn, meta
 
-        ep_meta = clone_or_build_episode_template(
-            ep_cache_key,
-            self._db.conn,
-            _build_episode_template,
-        )
-        active_task = TaskSpec.model_validate_json(ep_meta["task_json"])
+        try:
+            ep_meta = clone_or_build_episode_template(
+                ep_cache_key,
+                new_db.conn,
+                _build_episode_template,
+            )
+            active_task = TaskSpec.model_validate_json(ep_meta["task_json"])
+        except Exception:
+            new_db.close()
+            raise
+
+        if self._db is not None:
+            self._db.close()
+        self._db = new_db
         self._id_alias_map: dict[str, str] = dict(ep_meta["id_alias_map"])
 
-        self._initial_snapshot = self._db.snapshot(include_audit=False)
+        self._initial_snapshot = ep_meta["initial_snapshot"]
         self._tools = ToolRegistry(
             self._db,
             current_date=active_task.current_date,
@@ -195,9 +240,15 @@ class SaaSGymEnv:
             ambiguous_write_timeouts=self.ambiguous_write_timeouts,
             policy_overrides=active_task.policy_overrides or None,
             fault_seed=active_task.seed,
+            opaque_ids=self.opaque_ids,
         )
         self._task = active_task
-        self._episode_id = episode_id or f"ep_{active_task.seed}"
+        if episode_id is not None:
+            self._episode_id = episode_id
+        elif self.opaque_task_id or self.opaque_ids:
+            self._episode_id = f"ep_{hashlib.sha256(f'ep:{active_task.seed}'.encode()).hexdigest()[:10]}"
+        else:
+            self._episode_id = f"ep_{active_task.seed}"
         self._step_count = 0
         self._done = False
         self._terminated_reason = None
@@ -246,6 +297,7 @@ class SaaSGymEnv:
                 step_count=self._step_count,
                 max_steps=self._task.max_steps,
                 ticket_id=self._task.ticket_id,
+                ticket_ids=self._task.ticket_ids or [self._task.ticket_id],
                 prompt=self._task.prompt,
                 last_tool=None,
                 last_tool_result={"ok": False, "error": "Episode already terminated. Call reset()."},
@@ -296,7 +348,7 @@ class SaaSGymEnv:
         is_terminal = finished or hit_max_steps
 
         spec = TOOL_SPEC_MAP.get(tool_name) if parsed_action is not None else None
-        if (spec is not None and spec.is_write) or is_terminal:
+        if (spec is not None and spec.is_write and not tool_result.get("ambiguous_commit")) or is_terminal:
             self._cached_canonical_hash = self._db.canonical_state_hash()
         info: dict[str, Any] = {
             "canonical_state_hash": self._cached_canonical_hash,
